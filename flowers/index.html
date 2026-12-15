@@ -1,1769 +1,1231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>For You ♥ — Coded 3D Bouquet</title>
-    <!-- Google Fonts: Cormorant Garamond (Romantic Editorial Serif), Caveat (Handwritten Script), JetBrains Mono (3D ASCII), Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        /* ==========================================================================
-           1. WARM TWILIGHT ROSE VELVET & CANDLELIGHT PALETTE
-           ========================================================================== */
-        :root {
-            --bg-deep: #120810;
-            --bg-mid: #24101d;
-            --bg-warm: #160b14;
-            --rose-glow: rgba(244, 63, 94, 0.24);
-            --amber-glow: rgba(251, 191, 36, 0.14);
-            --card-surface: rgba(33, 15, 28, 0.88);
-            --card-border: rgba(253, 164, 175, 0.28);
-            --accent-rose: #FB7185;
-            --accent-crimson: #E11D48;
-            --accent-gold: #FBBF24;
-            --text-cream: #FFF1F2;
-            --text-blush: #FECDD3;
-            --text-muted: rgba(254, 205, 211, 0.68);
-        }
-
-        /* Warm Sunlit Cream Parchment Theme */
-        body.sunlit-theme {
-            --bg-deep: #F7EAE0;
-            --bg-mid: #FFF8F2;
-            --bg-warm: #FCEEE6;
-            --rose-glow: rgba(225, 29, 72, 0.14);
-            --amber-glow: rgba(217, 119, 6, 0.12);
-            --card-surface: rgba(255, 250, 246, 0.94);
-            --card-border: rgba(225, 29, 72, 0.25);
-            --accent-rose: #E11D48;
-            --accent-crimson: #BE123C;
-            --accent-gold: #D97706;
-            --text-cream: #3B1726;
-            --text-blush: #7F2944;
-            --text-muted: rgba(127, 41, 68, 0.72);
-        }
-
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            min-height: 100vh;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            color: var(--text-cream);
-            background: radial-gradient(circle at 50% 42%, var(--bg-mid) 0%, var(--bg-warm) 55%, var(--bg-deep) 100%);
-            overflow-x: hidden;
-            user-select: none;
-        }
-
-        /* Ambient Warm Bokeh & Floating Embers Canvas */
-        #ambientCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        /* Hide all creator UI when in locked / recipient mode */
-        body.recipient-mode .creator-only {
-            display: none !important;
-        }
-
-        /* ==========================================================================
-           2. INTRO TAP-TO-BLOOM VEIL (UNLOCKS BROWSER AUDIO AUTOPLAY SEAMLESSLY)
-           ========================================================================== */
-        .intro-veil {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            background: radial-gradient(circle at 50% 45%, rgba(42, 16, 33, 0.96) 0%, rgba(18, 8, 16, 0.98) 100%);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 1.5rem;
-            cursor: pointer;
-            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease;
-        }
-
-        .intro-veil.dismissed {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .veil-terminal-pill {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.74rem;
-            color: var(--text-blush);
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(253, 164, 175, 0.22);
-            padding: 0.38rem 0.9rem;
-            border-radius: 999px;
-            margin-bottom: 1.4rem;
-            letter-spacing: 0.03em;
-        }
-
-        .veil-heart-orb {
-            width: 84px;
-            height: 84px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #FDA4AF 0%, #E11D48 75%);
-            display: grid;
-            place-items: center;
-            font-size: 2.2rem;
-            box-shadow: 0 0 45px rgba(244, 63, 94, 0.55), inset 0 2px 8px rgba(255, 255, 255, 0.45);
-            animation: heartPulseOrb 2.2s ease-in-out infinite;
-            margin-bottom: 1.35rem;
-        }
-
-        @keyframes heartPulseOrb {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 38px rgba(244, 63, 94, 0.48); }
-            50% { transform: scale(1.08); box-shadow: 0 0 62px rgba(251, 113, 133, 0.78); }
-        }
-
-        .veil-title {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(2.1rem, 6vw, 3.1rem);
-            font-weight: 600;
-            margin: 0 0 0.45rem;
-            color: var(--text-cream);
-            line-height: 1.15;
-        }
-
-        .veil-sub {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin: 0 0 1.6rem;
-            max-width: 340px;
-        }
-
-        .veil-cta-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.78rem 1.65rem;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #E11D48 0%, #FB7185 100%);
-            color: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.35);
-            font-size: 0.92rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            box-shadow: 0 14px 34px rgba(225, 29, 72, 0.48);
-            transition: transform 0.2s ease;
-        }
-
-        .intro-veil:hover .veil-cta-btn {
-            transform: scale(1.04);
-        }
-
-        /* ==========================================================================
-           3. TOP TERMINAL & MUSIC HEADER BAR
-           ========================================================================== */
-        .top-hud {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 30;
-            padding: 0.85rem 1.1rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.6rem;
-            pointer-events: none;
-        }
-
-        .terminal-badge {
-            pointer-events: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.42rem 0.85rem;
-            border-radius: 999px;
-            background: rgba(26, 12, 22, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(253, 164, 175, 0.22);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            color: var(--text-blush);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-        }
-
-        .mac-dots {
-            display: inline-flex;
-            gap: 4px;
-        }
-
-        .mac-dots span {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-        }
-
-        .music-pill {
-            pointer-events: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.44rem 0.92rem;
-            border-radius: 999px;
-            background: rgba(34, 15, 28, 0.84);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(253, 164, 175, 0.3);
-            color: var(--text-cream);
-            font-size: 0.75rem;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-            transition: all 0.2s ease;
-        }
-
-        .music-pill:hover {
-            border-color: var(--accent-rose);
-            transform: translateY(-1px);
-        }
-
-        .eq-bars {
-            display: inline-flex;
-            align-items: flex-end;
-            gap: 2px;
-            height: 12px;
-        }
-
-        .eq-bars span {
-            width: 2.5px;
-            height: 4px;
-            border-radius: 2px;
-            background: var(--accent-rose);
-        }
-
-        .music-pill.playing .eq-bars span:nth-child(1) { animation: eqWave 0.6s ease-in-out infinite; }
-        .music-pill.playing .eq-bars span:nth-child(2) { animation: eqWave 0.6s ease-in-out 0.2s infinite; }
-        .music-pill.playing .eq-bars span:nth-child(3) { animation: eqWave 0.6s ease-in-out 0.4s infinite; }
-
-        @keyframes eqWave {
-            0%, 100% { height: 3px; }
-            50% { height: 12px; }
-        }
-
-        /* ==========================================================================
-           4. CENTERPIECE 3D ROTATING ASCII BOUQUET STAGE
-           ========================================================================== */
-        .main-stage {
-            position: relative;
-            z-index: 5;
-            width: 100%;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 3.8rem 0.75rem 4.6rem;
-            text-align: center;
-        }
-
-        /* Warm Candlelight Halo Behind the 3D Flowers */
-        .bouquet-aura {
-            position: absolute;
-            top: 44%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: min(94vw, 680px);
-            height: min(74vh, 680px);
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(244, 63, 94, 0.26) 0%, rgba(251, 191, 36, 0.1) 48%, transparent 74%);
-            filter: blur(34px);
-            pointer-events: none;
-            z-index: -1;
-            animation: auraBreathe 5s ease-in-out infinite alternate;
-        }
-
-        @keyframes auraBreathe {
-            0% { transform: translate(-50%, -50%) scale(0.94); opacity: 0.78; }
-            100% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
-        }
-
-        .main-stage {
-            position: relative;
-            z-index: 5;
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            padding: 0 0.75rem 4.3rem;
-            text-align: center;
-            overflow: hidden;
-        }
-
-        .bouquet-canvas-container {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            cursor: grab;
-            touch-action: none;
-            z-index: 2;
-        }
-
-        .bouquet-canvas-container:active {
-            cursor: grabbing;
-        }
-
-        #asciiBouquetCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        .bottom-caption-stack {
-            position: relative;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            pointer-events: none;
-        }
-
-        /* Song Verse / Lyric Dedication Line Under the Bouquet */
-        .verse-caption {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-style: italic;
-            font-size: clamp(1.12rem, 2.8vw, 1.45rem);
-            color: var(--text-blush);
-            max-width: 560px;
-            margin: 0 auto;
-            padding: 0 1rem;
-            line-height: 1.38;
-            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
-        }
-
-        body.sunlit-theme .verse-caption {
-            text-shadow: 0 1px 8px rgba(255, 255, 255, 0.8);
-        }
-
-        .touch-hint {
-            pointer-events: auto;
-            margin-top: 0.5rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            font-size: 0.74rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(253, 164, 175, 0.25);
-            padding: 0.36rem 0.9rem;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .touch-hint:hover {
-            border-color: var(--accent-rose);
-            color: var(--text-cream);
-            background: rgba(244, 63, 94, 0.16);
-        }
-
-        body.sunlit-theme .terminal-badge,
-        body.sunlit-theme .music-pill {
-            background: rgba(255, 248, 242, 0.86);
-            color: #3B1726;
-            border-color: rgba(225, 29, 72, 0.25);
-        }
-
-        /* ==========================================================================
-           5. ROMANTIC LOVE NOTE POPUP MODAL (APPEARS WHEN SHE TOUCHES THE BOUQUET)
-           ========================================================================== */
-        .love-popup-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 45;
-            background: rgba(12, 5, 11, 0.62);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.1rem;
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transition: opacity 0.35s ease, visibility 0.35s ease;
-        }
-
-        .love-popup-backdrop.open {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-        }
-
-        .love-note-card {
-            position: relative;
-            width: 100%;
-            max-width: 500px;
-            max-height: 82vh;
-            overflow-y: auto;
-            background: linear-gradient(160deg, rgba(44, 19, 36, 0.94) 0%, rgba(26, 11, 22, 0.96) 100%);
-            border: 1.5px solid rgba(253, 164, 175, 0.35);
-            border-radius: 28px;
-            padding: clamp(1.6rem, 4.5vw, 2.4rem);
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 0 28px rgba(251, 113, 133, 0.12);
-            text-align: center;
-            transform: translateY(22px) scale(0.94);
-            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-            user-select: text;
-        }
-
-        .love-popup-backdrop.open .love-note-card {
-            transform: translateY(0) scale(1);
-        }
-
-        .popup-close-x {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(253, 164, 175, 0.25);
-            color: var(--text-blush);
-            font-size: 0.95rem;
-            cursor: pointer;
-            display: grid;
-            place-items: center;
-            transition: all 0.2s ease;
-        }
-
-        .popup-close-x:hover {
-            background: rgba(244, 63, 94, 0.28);
-            color: #FFFFFF;
-        }
-
-        .popup-wax-seal {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #FB7185, #BE123C);
-            color: #FFF1F2;
-            display: grid;
-            place-items: center;
-            font-size: 1.25rem;
-            margin: 0 auto 0.9rem;
-            box-shadow: 0 8px 20px rgba(225, 29, 72, 0.45);
-        }
-
-        .popup-heading {
-            font-family: 'Caveat', cursive;
-            font-size: clamp(2.1rem, 6vw, 2.8rem);
-            font-weight: 700;
-            color: var(--accent-rose);
-            margin: 0 0 0.85rem;
-            line-height: 1.1;
-        }
-
-        .popup-message-text {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(1.18rem, 3vw, 1.38rem);
-            line-height: 1.68;
-            color: var(--text-cream);
-            white-space: pre-line;
-            margin: 0 0 1.25rem;
-        }
-
-        .popup-signoff {
-            font-family: 'Caveat', cursive;
-            font-size: 1.7rem;
-            color: var(--accent-gold);
-            margin-bottom: 1.25rem;
-        }
-
-        .popup-actions-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.65rem;
-            flex-wrap: wrap;
-        }
-
-        .popup-btn-primary {
-            padding: 0.62rem 1.35rem;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #E11D48 0%, #FB7185 100%);
-            color: #FFFFFF;
-            border: none;
-            font-size: 0.82rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 8px 22px rgba(225, 29, 72, 0.42);
-            transition: transform 0.2s ease;
-        }
-
-        .popup-btn-primary:hover {
-            transform: scale(1.04);
-        }
-
-        .popup-btn-ghost {
-            padding: 0.62rem 1.15rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.07);
-            color: var(--text-blush);
-            border: 1px solid rgba(253, 164, 175, 0.28);
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .popup-btn-ghost:hover {
-            background: rgba(255, 255, 255, 0.13);
-            color: #FFFFFF;
-        }
-
-        /* ==========================================================================
-           6. CREATOR MODE BOTTOM DOCK & CUSTOMIZATION MODAL (ONLY WITH ?edit)
-           ========================================================================== */
-        .creator-dock {
-            position: fixed;
-            bottom: 0.95rem;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 35;
-            display: flex;
-            align-items: center;
-            gap: 0.55rem;
-            background: rgba(28, 12, 23, 0.9);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1.5px solid rgba(253, 164, 175, 0.32);
-            padding: 0.48rem 0.65rem;
-            border-radius: 999px;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-            width: max-content;
-            max-width: 95vw;
-        }
-
-        .creator-btn-edit {
-            padding: 0.48rem 0.95rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-cream);
-            border: 1px solid rgba(253, 164, 175, 0.25);
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .creator-btn-edit:hover {
-            border-color: var(--accent-rose);
-        }
-
-        .creator-btn-share {
-            padding: 0.5rem 1.05rem;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #E11D48 0%, #FB7185 100%);
-            color: #FFFFFF;
-            border: none;
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 6px 18px rgba(225, 29, 72, 0.45);
-            transition: transform 0.2s ease;
-        }
-
-        .creator-btn-share:hover {
-            transform: scale(1.03);
-        }
-
-        .creator-modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 70;
-            background: rgba(10, 4, 9, 0.78);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-        }
-
-        .creator-modal-backdrop.open {
-            display: flex;
-        }
-
-        .creator-modal-card {
-            background: #1D0D18;
-            border: 1.5px solid rgba(253, 164, 175, 0.32);
-            border-radius: 26px;
-            padding: 1.5rem;
-            width: 100%;
-            max-width: 560px;
-            max-height: 88vh;
-            overflow-y: auto;
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
-            text-align: left;
-            user-select: text;
-        }
-
-        .field-group {
-            margin-bottom: 0.85rem;
-        }
-
-        .field-group label {
-            display: block;
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: var(--text-blush);
-            margin-bottom: 0.32rem;
-        }
-
-        .field-input {
-            width: 100%;
-            padding: 0.6rem 0.85rem;
-            border-radius: 12px;
-            border: 1.5px solid rgba(253, 164, 175, 0.24);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-cream);
-            font-family: inherit;
-            font-size: 0.84rem;
-        }
-
-        .field-input option {
-            background: #1D0D18;
-            color: #FFF1F2;
-        }
-
-        .field-input:focus {
-            outline: none;
-            border-color: var(--accent-rose);
-        }
-
-        .field-row-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
-        }
-
-        @media (max-width: 520px) {
-            .field-row-2 { grid-template-columns: 1fr; }
-        }
-
-        .github-tip-box {
-            background: rgba(251, 191, 36, 0.1);
-            border: 1px solid rgba(251, 191, 36, 0.28);
-            border-radius: 14px;
-            padding: 0.75rem 0.9rem;
-            font-size: 0.76rem;
-            line-height: 1.5;
-            color: #FDE68A;
-            margin-bottom: 0.9rem;
-        }
-
-        .link-output-box {
-            margin-top: 1rem;
-            padding: 0.95rem;
-            border-radius: 16px;
-            background: rgba(225, 29, 72, 0.16);
-            border: 1.5px solid rgba(251, 113, 133, 0.38);
-        }
-
-        .link-copy-row {
-            display: flex;
-            gap: 0.45rem;
-            margin-top: 0.5rem;
-            background: rgba(12, 5, 11, 0.85);
-            padding: 0.4rem;
-            border-radius: 10px;
-            border: 1px solid rgba(253, 164, 175, 0.25);
-        }
-
-        .link-copy-row input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: #FFF1F2;
-            font-size: 0.76rem;
-            outline: none;
-            padding: 0 0.4rem;
-        }
-
-        /* Toast Notification */
-        .toast-pill {
-            position: fixed;
-            top: 4.1rem;
-            left: 50%;
-            transform: translateX(-50%) translateY(-30px);
-            background: linear-gradient(135deg, #E11D48, #FB7185);
-            color: #FFFFFF;
-            padding: 0.55rem 1.2rem;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            z-index: 90;
-            opacity: 0;
-            pointer-events: none;
-            box-shadow: 0 12px 28px rgba(225, 29, 72, 0.48);
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .toast-pill.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Language of Love — 22,000 Whispers in 117 Languages</title>
+  <!-- Load Google Font for clean typography and international script support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS for responsive UI overlays -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js and OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050208;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8e8f0;
+      user-select: none;
+    }
+
+    /* Fullscreen WebGL Canvas Container */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 45%, #19071d 0%, #09030e 52%, #040107 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .serif-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Glassmorphic translucent controls */
+    .glass-pill {
+      background: rgba(20, 8, 26, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 140, 195, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s ease;
+    }
+
+    .glass-pill:hover {
+      background: rgba(38, 13, 48, 0.72);
+      border-color: rgba(255, 160, 210, 0.45);
+    }
+
+    .glass-pill.active {
+      background: rgba(190, 24, 93, 0.35);
+      border-color: rgba(244, 114, 182, 0.65);
+      color: #fff;
+    }
+
+    /* Subtle fade animation for language spotlight */
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.85; transform: translateY(0px); }
+      50% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .phrase-glow {
+      text-shadow: 0 0 18px rgba(244, 114, 182, 0.65), 0 0 36px rgba(219, 39, 119, 0.35);
+      animation: softPulse 4s ease-in-out infinite;
+    }
+
+    /* Custom Range Slider for Manual Bloom Control */
+    input[type="range"].bloom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.25);
+      outline: none;
+    }
+
+    input[type="range"].bloom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f472b6;
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.9);
+      cursor: pointer;
+    }
+
+    input[type="range"].bloom-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f472b6;
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.9);
+      cursor: pointer;
+    }
+
+    /* Hide UI mode */
+    .ui-hidden .hud-element {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+
+    .hud-element {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+  </style>
 </head>
 <body>
+  <!-- WebGL Canvas Container -->
+  <div id="canvas-container"></div>
 
-    <!-- Background Music Element (loops ./mirrors.mp3 from your GitHub repo) -->
-    <audio id="bgMusic" src="./mirrors.mp3" loop preload="auto"></audio>
+  <!-- Interactive Hover / Touch Floating Tooltip for 3D Language Whispers -->
+  <div
+    id="hover-tooltip"
+    class="fixed z-30 pointer-events-none opacity-0 transition-opacity duration-200 glass-pill rounded-xl px-3.5 py-2 text-center transform -translate-x-1/2 -translate-y-full"
+    style="left: 50%; top: 50%;"
+  >
+    <div id="tooltip-phrase" class="serif-title text-lg font-semibold text-pink-100 leading-tight"></div>
+    <div id="tooltip-lang" class="text-[10px] uppercase tracking-widest text-pink-300/80 mt-0.5"></div>
+  </div>
 
-    <!-- Ambient Warm Bokeh & Floating Petals Canvas -->
-    <canvas id="ambientCanvas"></canvas>
-
-    <!-- Intro Tap-to-Bloom Veil (Unlocks browser audio autoplay & blooms the bouquet) -->
-    <div id="introVeil" class="intro-veil" onclick="unlockAndBloom()">
-        <div class="veil-terminal-pill">You don't know how much I love you ❤️</div>
-        <div class="veil-heart-orb">💐</div>
-        <h1 id="veilHeading" class="veil-title">I coded a bouquet for you</h1>
-        <p class="veil-sub">Turn your volume up a little &amp; tap anywhere to bloom your flowers</p>
-        <div class="veil-cta-btn">
-            <span>Open Your Bouquet </span>
-            <span>✨</span>
-        </div>
+  <!-- Top Header Overlay -->
+  <header class="hud-element fixed top-0 left-0 right-0 z-10 flex items-start justify-between p-4 sm:p-6 pointer-events-none">
+    <div class="pointer-events-auto">
+      <h1 class="serif-title text-2xl sm:text-3xl md:text-4xl font-semibold tracking-wide text-pink-100 drop-shadow">
+        Language of Love
+      </h1>
+      <p class="text-xs sm:text-sm text-pink-200/70 tracking-wider mt-0.5">
+        <span id="particle-counter">0</span> / 22,000 whispers in <span id="lang-count">117</span> languages
+      </p>
+      <p id="stage-badge" class="inline-block mt-1.5 text-[11px] uppercase tracking-widest text-pink-300/85 bg-pink-950/50 border border-pink-400/25 rounded-full px-2.5 py-0.5">
+        Story Mode: Nebula Awakening
+      </p>
     </div>
 
-    <!-- Top Terminal & Looping Music Controls -->
-    <header class="top-hud">
-        <div class="terminal-badge">
-            <span class="mac-dots">
-                <span style="background: #FB7185;"></span>
-                <span style="background: #FBBF24;"></span>
-                <span style="background: #34D399;"></span>
-            </span>
-            <span>bouquet3d.py ♥</span>
-        </div>
+    <!-- Clean View Toggle Button -->
+    <button
+      id="btn-toggle-hud"
+      title="Toggle Interface"
+      class="pointer-events-auto glass-pill rounded-full px-3.5 py-2 text-xs sm:text-sm text-pink-100/90 flex items-center gap-1.5 cursor-pointer"
+    >
+      <svg id="icon-eye" class="w-4 h-4 text-pink-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      <span class="hidden sm:inline" id="hud-btn-label">Clean View</span>
+    </button>
+  </header>
 
-        <div style="display: flex; align-items: center; gap: 0.45rem; pointer-events: auto;">
-            <button type="button" id="themeToggleBtn" class="music-pill" onclick="toggleWarmTheme()" title="Switch Velvet / Sunlit Theme" aria-label="Switch Theme">
-                <span id="themeIcon">☀️</span>
-            </button>
+  <!-- Floating Restore HUD Button (visible only when UI is hidden) -->
+  <button
+    id="btn-restore-hud"
+    class="hidden fixed top-4 right-4 z-20 glass-pill rounded-full px-3.5 py-2 text-xs text-pink-100/90 cursor-pointer"
+  >
+    Show Controls
+  </button>
 
-            <button type="button" id="musicPillBtn" class="music-pill" onclick="toggleBackgroundMusic()">
-                <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-                <span id="musicStatusLabel">Tap for Music</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- Centerpiece 3D Rotating Colorful ASCII Bouquet Stage -->
-    <main class="main-stage">
-        <div class="bouquet-aura"></div>
-
-        <div class="bouquet-canvas-container" id="bouquetTouchZone" title="Touch the flowers for a love note • Drag to spin in 3D">
-            <canvas id="asciiBouquetCanvas"></canvas>
-        </div>
-
-        <div class="bottom-caption-stack">
-            <p id="verseDisplay" class="verse-caption">
-                “It’s like you’re my mirror — my mirror staring back at me.”
-            </p>
-
-            <button type="button" class="touch-hint" onclick="openLovePopup()">
-                <span>💌</span>
-                <span>Touch the flowers to read your note</span>
-            </button>
-        </div>
-    </main>
-
-    <!-- Romantic Love Note Popup Card (Appears when she touches the bouquet) -->
-    <div id="lovePopupBackdrop" class="love-popup-backdrop" onclick="if(event.target === this) closeLovePopup()">
-        <div class="love-note-card">
-            <button type="button" class="popup-close-x" onclick="closeLovePopup()" aria-label="Close love note">✕</button>
-
-            <div class="popup-wax-seal">♥</div>
-
-            <h2 id="popupHeading" class="popup-heading">For My Favorite Person,</h2>
-
-            <p id="popupBody" class="popup-message-text"></p>
-
-            <div id="popupSignoff" class="popup-signoff">Forever yours ♥</div>
-
-            <div class="popup-actions-row">
-                <button type="button" class="popup-btn-primary" onclick="nextLoveNoteInPopup()">
-                    Read Another Note ✨
-                </button>
-                <button type="button" class="popup-btn-ghost" onclick="closeLovePopup()">
-                    Admire Bouquet 🌹
-                </button>
-            </div>
-        </div>
+  <!-- Bottom Overlay: Poetic Quote, Spotlight Language & Controls -->
+  <footer class="hud-element fixed bottom-0 left-0 right-0 z-10 flex flex-col items-center justify-end p-3.5 sm:p-6 pointer-events-none gap-2.5 sm:gap-3.5">
+    <!-- Interactive Language Spotlight Card -->
+    <div
+      id="language-card"
+      role="button"
+      tabindex="0"
+      title="Tap to cycle through languages"
+      class="pointer-events-auto glass-pill rounded-2xl px-5 py-2.5 sm:px-7 sm:py-3 text-center max-w-md w-full cursor-pointer active:scale-95"
+    >
+      <div id="spotlight-text" class="serif-title text-2xl sm:text-3xl font-semibold text-pink-100 phrase-glow leading-snug">
+        I love you
+      </div>
+      <div class="flex items-center justify-center gap-2 mt-0.5 text-xs text-pink-200/75 tracking-widest uppercase">
+        <span id="spotlight-lang">English</span>
+        <span class="text-pink-400/60">•</span>
+        <span class="text-[11px] text-pink-300/60 normal-case tracking-normal">Tap to whisper • Double-tap rose for shockwave</span>
+      </div>
     </div>
 
-    <!-- Creator Mode Bottom Dock (Hidden for her. Only visible when URL ends with ?edit) -->
-    <div class="creator-dock creator-only">
-        <button type="button" class="creator-btn-edit" onclick="openCreatorModal()">
-            ✎ Customize Note &amp; Song
-        </button>
-        <button type="button" class="creator-btn-share" onclick="quickGenerateLink()">
-            Generate Link for Her 💌
-        </button>
+    <!-- Poetic Subtitle -->
+    <p class="serif-title italic text-center text-xs sm:text-base text-pink-100/75 max-w-md px-2">
+      “Love has no language, yet every language knows how to express it.”
+    </p>
+
+    <!-- Bloom Openness Slider Pill -->
+    <div class="pointer-events-auto glass-pill rounded-full px-4 py-2 flex items-center gap-3 w-full max-w-sm">
+      <span class="text-[11px] uppercase tracking-wider text-pink-200/80 whitespace-nowrap">Bud</span>
+      <input
+        id="bloom-slider"
+        type="range"
+        min="0"
+        max="100"
+        value="25"
+        aria-label="Petal Bloom Openness"
+        class="bloom-slider w-full"
+      />
+      <span class="text-[11px] uppercase tracking-wider text-pink-200/80 whitespace-nowrap">Full Bloom</span>
+      <span id="bloom-pct" class="text-xs font-mono text-pink-300 w-9 text-right">25%</span>
     </div>
 
-    <!-- Creator Mode Customization Modal -->
-    <div id="creatorModalBackdrop" class="creator-modal-backdrop creator-only" onclick="if(event.target === this) closeCreatorModal()">
-        <div class="creator-modal-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
-                <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; margin: 0; color: #FFF1F2;">
-                    Customize Her 3D Bouquet
-                </h3>
-                <button type="button" class="popup-close-x" style="position: static;" onclick="closeCreatorModal()">✕</button>
-            </div>
+    <!-- Action Controls Bar -->
+    <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+      <button
+        id="btn-story"
+        class="glass-pill active rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-pink-100 flex items-center gap-1.5 cursor-pointer"
+      >
+        <span id="story-dot" class="w-2 h-2 rounded-full bg-pink-400 animate-ping"></span>
+        <span id="story-label">Story Mode: On</span>
+      </button>
 
-            <div class="github-tip-box">
-                <strong>🎵 How to add your exact "Mirrors" clip on GitHub:</strong><br>
-                1. Save your audio clip as <code>mirrors.mp3</code> and upload it to your GitHub repo next to <code>index.html</code>.<br>
-                2. It will automatically loop in the background! (If <code>mirrors.mp3</code> isn't uploaded yet, the built-in romantic piano ballad plays automatically.)
-            </div>
+      <button
+        id="btn-bloom-toggle"
+        class="glass-pill rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-pink-100 flex items-center gap-1.5 cursor-pointer"
+      >
+        <span id="bloom-btn-label">Open Petals</span>
+      </button>
 
-            <div class="field-row-2">
-                <div class="field-group">
-                    <label for="inpTag">Glowing Label Under Bouquet</label>
-                    <input id="inpTag" class="field-input" type="text" maxlength="26" placeholder="For you ♥">
-                </div>
-                <div class="field-group">
-                    <label for="inpSignoff">Your Sign-Off Name</label>
-                    <input id="inpSignoff" class="field-input" type="text" maxlength="32" placeholder="Forever yours ♥">
-                </div>
-            </div>
+      <button
+        id="btn-burst"
+        class="glass-pill rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-pink-100 flex items-center gap-1.5 cursor-pointer"
+      >
+        <span>Heart Shockwave</span>
+      </button>
 
-            <div class="field-group">
-                <label for="inpVerse">Song Lyric / Dedication Line Under Bouquet</label>
-                <input id="inpVerse" class="field-input" type="text" maxlength="120" placeholder="“It’s like you’re my mirror — my mirror staring back at me.”">
-            </div>
+      <button
+        id="btn-rotate"
+        class="glass-pill active rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-pink-100 flex items-center gap-1.5 cursor-pointer"
+      >
+        <span id="rotate-label">Orbit: On</span>
+      </button>
 
-            <div class="field-row-2">
-                <div class="field-group">
-                    <label for="inpMusicMode">Background Music Mode</label>
-                    <select id="inpMusicMode" class="field-input">
-                        <option value="auto">🎧 GitHub mirrors.mp3 (with Piano Fallback)</option>
-                        <option value="piano">🎹 Built-in Warm Romantic Piano</option>
-                    </select>
-                </div>
-                <div class="field-group">
-                    <label for="inpLocalTest">Test Your MP3 File Right Now</label>
-                    <input id="inpLocalTest" class="field-input" type="file" accept="audio/*" style="padding: 0.42rem 0.6rem; font-size: 0.76rem;" onchange="handleLocalAudioTest(event)">
-                </div>
-            </div>
-
-            <div class="field-group">
-                <label for="inpNoteTitle">Popup Love Note Title</label>
-                <input id="inpNoteTitle" class="field-input" type="text" maxlength="48" placeholder="For My Favorite Person,">
-            </div>
-
-            <div class="field-group">
-                <label for="inpNoteMain">Main Popup Love Note (Pops up when she touches the flowers)</label>
-                <textarea id="inpNoteMain" class="field-input" rows="4" maxlength="900"></textarea>
-            </div>
-
-            <div class="field-group">
-                <label for="inpNoteExtra1">Second Tap Love Note (When she taps "Read Another Note")</label>
-                <textarea id="inpNoteExtra1" class="field-input" rows="3" maxlength="700"></textarea>
-            </div>
-
-            <div class="field-group">
-                <label for="inpNoteExtra2">Third Tap Love Note</label>
-                <textarea id="inpNoteExtra2" class="field-input" rows="3" maxlength="700"></textarea>
-            </div>
-
-            <div style="display: flex; gap: 0.6rem; margin-top: 1rem;">
-                <button type="button" class="popup-btn-primary" style="flex: 1; padding: 0.72rem;" onclick="saveAndGenerateShareLink()">
-                    Generate Final Link for Her 💌
-                </button>
-            </div>
-
-            <div id="linkOutputBox" class="link-output-box" style="display: none;">
-                <div style="font-size: 0.78rem; font-weight: 700; color: #FBBF24;">
-                    ✨ Final Gift Link Copied! Send this exact link to her:
-                </div>
-                <div class="link-copy-row">
-                    <input id="generatedUrlInput" type="text" readonly>
-                    <button type="button" class="popup-btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.74rem;" onclick="copyGeneratedLink()">
-                        Copy
-                    </button>
-                </div>
-                <div style="margin-top: 0.6rem; text-align: right;">
-                    <button type="button" class="popup-btn-ghost" style="font-size: 0.74rem; padding: 0.4rem 0.85rem;" onclick="previewHerView()">
-                        👁 Preview Her Exact View
-                    </button>
-                </div>
-            </div>
-        </div>
+      <button
+        id="btn-reset-cam"
+        class="glass-pill rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-pink-100/90 flex items-center gap-1 cursor-pointer"
+      >
+        <span>Reset</span>
+      </button>
     </div>
+  </footer>
 
-    <!-- Toast -->
-    <div id="toastPill" class="toast-pill"></div>
+  <script>
+    /**
+     * ============================================================================
+     * 1. DATASET: "I love you" across 117 Languages
+     * ============================================================================
+     */
+    const LANGUAGES_OF_LOVE = [
+      { lang: "English", text: "I love you" },
+      { lang: "Nepali", text: "म तिमीलाई माया गर्छु" },
+      { lang: "Hindi", text: "मैं तुमसे प्यार करता हूँ" },
+      { lang: "Bengali", text: "আমি তোমাকে ভালোবাসি" },
+      { lang: "Spanish", text: "Te quiero" },
+      { lang: "French", text: "Je t'aime" },
+      { lang: "Japanese", text: "愛してる" },
+      { lang: "Korean", text: "사랑합니다" },
+      { lang: "Mandarin Chinese", text: "我爱你" },
+      { lang: "Cantonese", text: "我愛你" },
+      { lang: "Arabic", text: "أحبك" },
+      { lang: "Russian", text: "Я тебя люблю" },
+      { lang: "Portuguese", text: "Eu te amo" },
+      { lang: "German", text: "Ich liebe dich" },
+      { lang: "Italian", text: "Ti amo" },
+      { lang: "Turkish", text: "Seni seviyorum" },
+      { lang: "Swahili", text: "Nakupenda" },
+      { lang: "Tagalog", text: "Mahal kita" },
+      { lang: "Vietnamese", text: "Anh yêu em" },
+      { lang: "Thai", text: "ฉันรักคุณ" },
+      { lang: "Greek", text: "Σ' αγαπώ" },
+      { lang: "Dutch", text: "Ik hou van jou" },
+      { lang: "Polish", text: "Kocham cię" },
+      { lang: "Ukrainian", text: "Я тебе кохаю" },
+      { lang: "Persian", text: "دوستت دارم" },
+      { lang: "Urdu", text: "میں تم سے پیار کرتا ہوں" },
+      { lang: "Punjabi", text: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ" },
+      { lang: "Gujarati", text: "હું તને પ્રેમ કરું છું" },
+      { lang: "Marathi", text: "मी तुझ्यावर प्रेम करतो" },
+      { lang: "Tamil", text: "நான் உன்னை காதலிக்கிறேன்" },
+      { lang: "Telugu", text: "నేను నిన్ను ప్రేమిస్తున్నాను" },
+      { lang: "Kannada", text: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ" },
+      { lang: "Malayalam", text: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു" },
+      { lang: "Sinhala", text: "මම ඔයාට ආදරෙයි" },
+      { lang: "Burmese", text: "မင်းကိုချစ်တယ်" },
+      { lang: "Khmer", text: "បងស្រលាញ់អូន" },
+      { lang: "Lao", text: "ຂ້ອຍຮັກເຈົ້າ" },
+      { lang: "Indonesian", text: "Aku cinta kamu" },
+      { lang: "Malay", text: "Saya cintakan awak" },
+      { lang: "Javanese", text: "Aku tresna sampeyan" },
+      { lang: "Sundanese", text: "Abdi bogoh ka anjeun" },
+      { lang: "Cebuano", text: "Gihigugma tika" },
+      { lang: "Ilocano", text: "Ay-ayaten ka" },
+      { lang: "Hawaiian", text: "Aloha au iā ʻoe" },
+      { lang: "Maori", text: "Aroha ahau ki a koe" },
+      { lang: "Samoan", text: "Ou te alofa ia te oe" },
+      { lang: "Tongan", text: "Oku ou ʻofa kiate koe" },
+      { lang: "Fijian", text: "Au domoni iko" },
+      { lang: "Hebrew", text: "אני אוהב אותך" },
+      { lang: "Yiddish", text: "איך האָב דיך ליב" },
+      { lang: "Amharic", text: "እወድሃለሁ" },
+      { lang: "Tigrinya", text: "የፍቅረካ እየ" },
+      { lang: "Somali", text: "Waan ku jeclahay" },
+      { lang: "Oromo", text: "Sin jaalladha" },
+      { lang: "Hausa", text: "Ina son ki" },
+      { lang: "Yoruba", text: "Mo nifẹ rẹ" },
+      { lang: "Igbo", text: "A hụrụ m gị n'anya" },
+      { lang: "Zulu", text: "Ngiyakuthanda" },
+      { lang: "Xhosa", text: "Ndiyakuthanda" },
+      { lang: "Afrikaans", text: "Ek het jou lief" },
+      { lang: "Shona", text: "Ndinokuda" },
+      { lang: "Chichewa", text: "Ndimakukonda" },
+      { lang: "Kinyarwanda", text: "Ndagukunda" },
+      { lang: "Kirundi", text: "Ndagukunda" },
+      { lang: "Luganda", text: "Nkwagala" },
+      { lang: "Malagasy", text: "Tiako ianao" },
+      { lang: "Sesotho", text: "Kea u rata" },
+      { lang: "Setswana", text: "Ke a go rata" },
+      { lang: "Swedish", text: "Jag älskar dig" },
+      { lang: "Norwegian", text: "Jeg elsker deg" },
+      { lang: "Danish", text: "Jeg elsker dig" },
+      { lang: "Finnish", text: "Minä rakastan sinua" },
+      { lang: "Icelandic", text: "Ég elska þig" },
+      { lang: "Faroese", text: "Eg elski teg" },
+      { lang: "Estonian", text: "Ma armastan sind" },
+      { lang: "Latvian", text: "Es tevi mīlu" },
+      { lang: "Lithuanian", text: "Aš tave myliu" },
+      { lang: "Czech", text: "Miluji tě" },
+      { lang: "Slovak", text: "Ľúbim ťa" },
+      { lang: "Hungarian", text: "Szeretlek" },
+      { lang: "Romanian", text: "Te iubesc" },
+      { lang: "Bulgarian", text: "Обичам те" },
+      { lang: "Serbian", text: "Волим те" },
+      { lang: "Croatian", text: "Volim te" },
+      { lang: "Bosnian", text: "Volim te" },
+      { lang: "Slovenian", text: "Ljubim te" },
+      { lang: "Macedonian", text: "Те сакам" },
+      { lang: "Albanian", text: "Të dua" },
+      { lang: "Armenian", text: "Ես քեզ սիրում եմ" },
+      { lang: "Georgian", text: "მიყვარხარ" },
+      { lang: "Azerbaijani", text: "Mən səni sevirəm" },
+      { lang: "Kazakh", text: "Мен сені жақсы көремін" },
+      { lang: "Uzbek", text: "Men seni sevaman" },
+      { lang: "Turkmen", text: "Men seni söýýärin" },
+      { lang: "Kyrgyz", text: "Мен сени сүйөм" },
+      { lang: "Tajik", text: "Ман туро дӯст медорам" },
+      { lang: "Mongolian", text: "Би чамд хайртай" },
+      { lang: "Tibetan", text: "ང་ཁྱོད་ལ་དགའ་པོ་ཡོད" },
+      { lang: "Uyghur", text: "مەن سىزنى سۆيىمەن" },
+      { lang: "Pashto", text: "زه تا سره مینه لرم" },
+      { lang: "Kurdish", text: "Ez ji te hez dikim" },
+      { lang: "Irish", text: "Tá grá agam duit" },
+      { lang: "Scottish Gaelic", text: "Tha gaol agam ort" },
+      { lang: "Welsh", text: "Rwy'n dy garu di" },
+      { lang: "Breton", text: "Da garout a ran" },
+      { lang: "Basque", text: "Maite zaitut" },
+      { lang: "Catalan", text: "T'estimo" },
+      { lang: "Galician", text: "Quérote" },
+      { lang: "Maltese", text: "Inħobbok" },
+      { lang: "Luxembourgish", text: "Ech hunn dech gär" },
+      { lang: "Frisian", text: "Ik hâld fan dy" },
+      { lang: "Corsican", text: "Ti tengu caru" },
+      { lang: "Latin", text: "Te amo" },
+      { lang: "Esperanto", text: "Mi amas vin" },
+      { lang: "Haitian Creole", text: "Mwen renmen ou" },
+      { lang: "Quechua", text: "Kuyayki" },
+      { lang: "Guarani", text: "Rohayhu" }
+    ];
 
-    <script>
-        /* ==========================================================================
-           1. GIFT STATE — EDIT HER MESSAGES DIRECTLY HERE
-           ========================================================================== */
+    document.getElementById("lang-count").textContent = LANGUAGES_OF_LOVE.length;
 
-        // true  = her plain link (…/bouquet/) shows her exact view, no editor.
-        // Add ?edit to the URL (…/bouquet/?edit) to open the editor.
-        const LOCKED_VIEW = true;
+    /**
+     * ============================================================================
+     * 2. SCENE, CAMERA, RENDERER & CONTROLS SETUP
+     * ============================================================================
+     */
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050208, 0.014);
 
-        let isRecipientMode = false;
+    const camera = new THREE.PerspectiveCamera(
+      48,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      200
+    );
+    const defaultCamPos = new THREE.Vector3(0, 5.2, 23.5);
+    camera.position.copy(defaultCamPos);
 
-        let giftState = {
-            tag: 'For you ♥',
-            signoff: 'Forever yours ♥',
-            verse: '“It’s like you’re my mirror — my mirror staring back at me.”',
-            musicMode: 'auto', // 'auto' tries ./mirrors.mp3 then falls back to warm synth ballad
-            noteTitle: 'For My Favorite Person,',
-            notes: [
-                "I coded every single petal in this 3D bouquet just to see you smile not just toady but everyday with or without this virtual love. Even when we're not in the same room, same city, same province, you are always the closest person to my heart.\n\nJust like the song playing right now, looking at you feels like looking at my better half. Thank you for being my safe place, my best friend, and my favorite thought every single day.",
-                "Real flowers eventually fade and you are too far away, so I build you a bouquet that will bloom for you forever whenever you open this link.\n\nWhenever you miss me (🥺 or not), touch these flowers, listen to our song, and remember how deeply you are loved.",
-                "Every season is brighter, softer, and happier with you in my life. I'm endlessly grateful for every laugh, every late-night talk, and every memory we're making together.\n\nI love you more than words—or code—could ever express.",
-                "I know MOTU english is bit cringe tara, no matter the distance the bitterness between us.\n\nYou always have someone who admires you, is proud of you, celebrates your little wins, believes in you, appreciates you, and reminds you every day how special and loved you are.",
-               "We went south because of how badly I treated you. Our relationship became so sour and difficult that letting go became the only way for you to find peace.\n\nAnd honestly, seeing you choose yourself and walk away from what hurt you made me proud. It also made me reflect, grow, and become a better person. Maybe for myself, maybe for someone in the future, or perhaps just the person I should have been for you.\n\nI've given up waiting, but I haven't stopped cherishing what we had. I'm no longer holding on to the hope of us; I'm simply mourning and appreciating a love that once meant the world to me.\n\nThe future is uncertain, but one thing I know is that I'll always be grateful I got to experience your love in this lifetime.\n\nAnd no, you never asked for any of this. None of it was your mistake. I did this purely out of love, with no expectations and nothing in return.\n\nYours,\nThe person who never quite knew how to love you, who knew how to love the idea of love but didn't know how to make you feel it.\n\nI genuinely hope life treats you kindly. May your future be beautiful, your heart be at peace, and your smile never lose its brightness.\n\nNot that anything could ever outshine that smile anyway. 🥲❤️"
-]
-        };
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
 
-        let currentNoteIndex = 0;
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.enablePan = false;
+    controls.minDistance = 6.5;
+    controls.maxDistance = 46;
+    controls.target.set(0, 0.6, 0);
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.85;
 
-        function encodeUTF8Base64(obj) {
-            const json = JSON.stringify(obj);
-            const bytes = new TextEncoder().encode(json);
-            let bin = '';
-            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    // Master group holding the entire 3D rose assembly
+    const roseGroup = new THREE.Group();
+    scene.add(roseGroup);
+
+    /**
+     * ============================================================================
+     * 3. PROCEDURAL SOFT GLOW TEXTURE FOR PARTICLES
+     * ============================================================================
+     */
+    function createSoftGlowTexture() {
+      const size = 64;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      const half = size / 2;
+      const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
+      grad.addColorStop(0.25, "rgba(255, 225, 240, 0.85)");
+      grad.addColorStop(0.6, "rgba(255, 140, 195, 0.28)");
+      grad.addColorStop(1.0, "rgba(255, 100, 170, 0.0)");
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const glowTexture = createSoftGlowTexture();
+
+    /**
+     * ============================================================================
+     * 4. PARAMETRIC 3D ROSE GEOMETRY (22,000 PARTICLES: PETALS, STEM & LEAVES)
+     *    Includes closed-bud & wide-open bloom states for smooth real-time morphing
+     * ============================================================================
+     */
+    const TOTAL_PARTICLES = 22000;
+    const PETAL_PARTICLES = 17600;
+    const STEM_PARTICLES = 2200;
+    const LEAF_PARTICLES = 2200; // 1100 per leaf
+
+    // Store both Closed-Bud and Open-Bloom target coordinates so petals smoothly unfurl!
+    const budPositions = new Float32Array(TOTAL_PARTICLES * 3);
+    const openPositions = new Float32Array(TOTAL_PARTICLES * 3);
+    const dispersedPositions = new Float32Array(TOTAL_PARTICLES * 3);
+    const currentPositions = new Float32Array(TOTAL_PARTICLES * 3);
+    const colors = new Float32Array(TOTAL_PARTICLES * 3);
+    const phases = new Float32Array(TOTAL_PARTICLES);
+    const particleTypes = new Uint8Array(TOTAL_PARTICLES); // 0 = petal, 1 = stem/leaf
+    const layerNorms = new Float32Array(TOTAL_PARTICLES);
+
+    // Color palette for rose petals (deep crimson core -> rose magenta -> luminous pink-gold rim)
+    const colorCore = new THREE.Color(0x9d174d);
+    const colorMid = new THREE.Color(0xec4899);
+    const colorOuter = new THREE.Color(0xf9a8d4);
+    const colorGoldTip = new THREE.Color(0xfde68a);
+
+    // Stem & leaf greens (emerald -> mint luminescence)
+    const colorStemDark = new THREE.Color(0x065f46);
+    const colorStemLight = new THREE.Color(0x34d399);
+
+    let idx = 0;
+
+    // --- A. Layered Spiral Rose Petals (17,600 particles) ---
+    const numLayers = 10;
+    for (let i = 0; i < PETAL_PARTICLES; i++) {
+      const layerIndex = i % numLayers;
+      const layerNorm = layerIndex / (numLayers - 1); // 0 (inner bud) -> 1 (outer bloom)
+
+      const u = (Math.random() - 0.5) * 2.0; // -1 to 1 across petal width
+      const v = Math.pow(Math.random(), 0.78); // 0 (base) to 1 (tip)
+
+      const petalsInRing = 3 + Math.floor(layerIndex * 0.7);
+      const petalSlot = Math.floor(Math.random() * petalsInRing);
+      const goldenTwist = layerIndex * 1.24;
+      const baseAngle = (petalSlot / petalsInRing) * Math.PI * 2 + goldenTwist;
+
+      const angularSpan = (Math.PI * 1.18) / Math.max(2.4, petalsInRing * 0.62);
+      const petalProfile = 0.42 + 0.58 * Math.sin(v * Math.PI * 0.86);
+      const thetaBud = baseAngle + u * angularSpan * petalProfile * 0.85;
+      const thetaOpen = baseAngle + u * angularSpan * petalProfile * 1.15 + v * 0.14;
+
+      const jitterX = (Math.random() - 0.5) * 0.055;
+      const jitterY = (Math.random() - 0.5) * 0.055;
+      const jitterZ = (Math.random() - 0.5) * 0.055;
+
+      // 1) TIGHT ROSEBUD POSE (bloom = 0): upright, wrapped inward
+      const budOpenFactor = 0.22 + Math.pow(layerNorm, 1.35) * 0.58;
+      const budCup = Math.sin(v * Math.PI * 0.75) * (0.75 + layerNorm * 1.75);
+      const budRadius = (0.28 + layerNorm * 0.78 + budCup) * budOpenFactor;
+      const budY = 1.65 + v * (3.95 - layerNorm * 0.45) - (1 - Math.cos(u * 1.1)) * 0.25;
+
+      budPositions[idx * 3] = Math.cos(thetaBud) * budRadius + jitterX;
+      budPositions[idx * 3 + 1] = budY + jitterY;
+      budPositions[idx * 3 + 2] = Math.sin(thetaBud) * budRadius + jitterZ;
+
+      // 2) WIDE FULL-BLOOM POSE (bloom = 1): outer petals flare wide & recurve gracefully like the video!
+      const wideOpenFactor = 0.48 + Math.pow(layerNorm, 1.05) * 1.95;
+      const wideCup = Math.sin(v * Math.PI * 0.88) * (1.45 + layerNorm * 4.85);
+      const edgeCurl = Math.pow(Math.abs(u), 2.1) * (0.25 + layerNorm * 0.55);
+      const wideRadius = (0.42 + layerNorm * 1.65 + wideCup) * wideOpenFactor - edgeCurl * 0.3;
+
+      // As petals open, outer layers drop and curl back outward
+      const rimWave = Math.sin(u * Math.PI * 0.5) * 0.38 * v;
+      const recurveDrop = Math.pow(v, 1.65) * (0.35 + Math.pow(layerNorm, 1.2) * 2.55);
+      const openY = 1.6 + v * (3.35 - layerNorm * 1.1) + rimWave - recurveDrop - (1 - Math.cos(u * 1.1)) * 0.35;
+
+      openPositions[idx * 3] = Math.cos(thetaOpen) * wideRadius + jitterX;
+      openPositions[idx * 3 + 1] = openY + jitterY;
+      openPositions[idx * 3 + 2] = Math.sin(thetaOpen) * wideRadius + jitterZ;
+
+      // Rich velvety crimson-to-rose-gold color gradient
+      const c = new THREE.Color();
+      if (v < 0.42) {
+        c.lerpColors(colorCore, colorMid, (v / 0.42) * 0.65 + layerNorm * 0.35);
+      } else {
+        c.lerpColors(colorMid, colorOuter, (v - 0.42) / 0.58);
+      }
+      if (v > 0.85 && Math.abs(u) < 0.7 && Math.random() > 0.4) {
+        c.lerp(colorGoldTip, 0.48);
+      }
+
+      colors[idx * 3] = c.r;
+      colors[idx * 3 + 1] = c.g;
+      colors[idx * 3 + 2] = c.b;
+      phases[idx] = Math.random() * Math.PI * 2;
+      particleTypes[idx] = 0;
+      layerNorms[idx] = layerNorm;
+      idx++;
+    }
+
+    // Helper: graceful S-curve spine for stem from y = 1.75 down to y = -7.8
+    function getStemCenter(t) {
+      const y = 1.75 - t * 9.6;
+      const x = Math.sin(t * Math.PI * 1.25) * 0.65;
+      const z = Math.cos(t * Math.PI * 0.9) * 0.35 - 0.35;
+      return { x, y, z };
+    }
+
+    // --- B. Curved Stem & Calyx Sepals (2,200 particles) ---
+    for (let i = 0; i < STEM_PARTICLES; i++) {
+      const t = Math.random();
+      const center = getStemCenter(t);
+
+      let stemRadius = 0.14 + (1 - t) * 0.06;
+      if (t < 0.08) {
+        stemRadius += (1 - t / 0.08) * 0.48;
+      }
+
+      const angle = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * stemRadius;
+
+      const sx = center.x + Math.cos(angle) * r;
+      const sy = center.y + (Math.random() - 0.5) * 0.06;
+      const sz = center.z + Math.sin(angle) * r;
+
+      budPositions[idx * 3] = sx;
+      budPositions[idx * 3 + 1] = sy;
+      budPositions[idx * 3 + 2] = sz;
+
+      // Sepals flare out slightly when rose blooms
+      const sepalFlare = t < 0.08 ? 1.35 : 1.0;
+      openPositions[idx * 3] = center.x + Math.cos(angle) * r * sepalFlare;
+      openPositions[idx * 3 + 1] = sy;
+      openPositions[idx * 3 + 2] = center.z + Math.sin(angle) * r * sepalFlare;
+
+      const c = new THREE.Color().lerpColors(colorStemDark, colorStemLight, 0.35 + Math.random() * 0.65);
+      colors[idx * 3] = c.r;
+      colors[idx * 3 + 1] = c.g;
+      colors[idx * 3 + 2] = c.b;
+      phases[idx] = Math.random() * Math.PI * 2;
+      particleTypes[idx] = 1;
+      layerNorms[idx] = t;
+      idx++;
+    }
+
+    // --- C. Two Serrated Rose Leaves along the Stem (2,200 particles) ---
+    const leafConfigs = [
+      { stemT: 0.36, dir: 1, yaw: 0.25, scale: 1.0 },
+      { stemT: 0.58, dir: -1, yaw: -0.45, scale: 0.9 }
+    ];
+
+    for (let l = 0; l < leafConfigs.length; l++) {
+      const cfg = leafConfigs[l];
+      const anchor = getStemCenter(cfg.stemT);
+      const countPerLeaf = LEAF_PARTICLES / 2;
+
+      for (let i = 0; i < countPerLeaf; i++) {
+        const u = Math.pow(Math.random(), 0.8);
+        const v = (Math.random() - 0.5) * 2.0;
+
+        const bladeWidth = Math.sin(Math.pow(u, 0.72) * Math.PI) * 1.15 * cfg.scale;
+        const length = u * 3.4 * cfg.scale;
+
+        const lx = cfg.dir * length;
+        const lz = v * bladeWidth;
+        const ly = Math.sin(u * Math.PI) * 0.45 - Math.pow(u, 2.2) * 0.55 + Math.abs(v) * 0.14;
+
+        const cosY = Math.cos(cfg.yaw);
+        const sinY = Math.sin(cfg.yaw);
+        const rx = anchor.x + (lx * cosY - lz * sinY);
+        const ry = anchor.y + ly;
+        const rz = anchor.z + (lx * sinY + lz * cosY);
+
+        budPositions[idx * 3] = rx;
+        budPositions[idx * 3 + 1] = ry;
+        budPositions[idx * 3 + 2] = rz;
+
+        openPositions[idx * 3] = rx;
+        openPositions[idx * 3 + 1] = ry;
+        openPositions[idx * 3 + 2] = rz;
+
+        const isVein = Math.abs(v) < 0.08 || Math.abs(v) > 0.88;
+        const c = new THREE.Color().lerpColors(
+          colorStemDark,
+          colorStemLight,
+          isVein ? 0.92 : 0.45 + u * 0.4
+        );
+        colors[idx * 3] = c.r;
+        colors[idx * 3 + 1] = c.g;
+        colors[idx * 3 + 2] = c.b;
+        phases[idx] = Math.random() * Math.PI * 2;
+        particleTypes[idx] = 1;
+        layerNorms[idx] = cfg.stemT;
+        idx++;
+      }
+    }
+
+    // --- D. Initial Dispersed Cosmic Nebula Positions ---
+    for (let i = 0; i < TOTAL_PARTICLES; i++) {
+      const radius = 10 + Math.random() * 24;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+
+      const dx = radius * Math.sin(phi) * Math.cos(theta);
+      const dy = radius * Math.cos(phi) * 0.75;
+      const dz = radius * Math.sin(phi) * Math.sin(theta);
+
+      dispersedPositions[i * 3] = dx;
+      dispersedPositions[i * 3 + 1] = dy;
+      dispersedPositions[i * 3 + 2] = dz;
+
+      currentPositions[i * 3] = dx;
+      currentPositions[i * 3 + 1] = dy;
+      currentPositions[i * 3 + 2] = dz;
+    }
+
+    const roseGeometry = new THREE.BufferGeometry();
+    roseGeometry.setAttribute("position", new THREE.BufferAttribute(currentPositions, 3));
+    roseGeometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+    const roseMaterial = new THREE.PointsMaterial({
+      size: 0.24,
+      map: glowTexture,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const rosePoints = new THREE.Points(roseGeometry, roseMaterial);
+    roseGroup.add(rosePoints);
+
+    // Golden Heart Core Glow inside the center of the rose
+    const coreLightSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTexture,
+        color: 0xfde68a,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    coreLightSprite.position.set(0, 3.1, 0);
+    coreLightSprite.scale.set(4.5, 4.5, 1);
+    roseGroup.add(coreLightSprite);
+
+    /**
+     * ============================================================================
+     * 5. FLOATING 3D TEXT SPRITES ("I love you" in 117 Languages)
+     *    Expands outward dynamically as the rose petals bloom!
+     * ============================================================================
+     */
+    function createTextSprite(phrase, isPink = true) {
+      const canvas = document.createElement("canvas");
+      const width = 512;
+      const height = 128;
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.font = "600 40px 'Inter', 'Noto Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.shadowColor = isPink ? "rgba(244, 114, 182, 0.9)" : "rgba(52, 211, 153, 0.85)";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = isPink ? "rgba(255, 228, 242, 0.95)" : "rgba(209, 250, 229, 0.92)";
+      ctx.fillText(phrase, width / 2, height / 2);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearFilter;
+      texture.needsUpdate = true;
+
+      const material = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.82,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(3.4, 0.85, 1);
+      return sprite;
+    }
+
+    const textSpritesGroup = new THREE.Group();
+    roseGroup.add(textSpritesGroup);
+
+    const spriteData = [];
+    LANGUAGES_OF_LOVE.forEach((item, index) => {
+      const isPink = index % 5 !== 0;
+      const sprite = createTextSprite(item.text, isPink);
+      sprite.userData = { lang: item.lang, text: item.text };
+
+      const angle = (index / LANGUAGES_OF_LOVE.length) * Math.PI * 14 + (Math.random() - 0.5) * 0.4;
+      let budPos, openPos;
+
+      if (isPink) {
+        const rBud = 2.0 + Math.random() * 2.8;
+        const yBud = 1.2 + Math.random() * 4.3;
+        budPos = new THREE.Vector3(Math.cos(angle) * rBud, yBud, Math.sin(angle) * rBud);
+
+        // Expand outward & lower slightly when petals open wide
+        const rOpen = 3.6 + Math.random() * 5.2;
+        const yOpen = 0.5 + Math.random() * 4.4;
+        openPos = new THREE.Vector3(Math.cos(angle + 0.35) * rOpen, yOpen, Math.sin(angle + 0.35) * rOpen);
+      } else {
+        const r = 1.0 + Math.random() * 2.2;
+        const y = -6.8 + Math.random() * 6.5;
+        budPos = new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r);
+        openPos = budPos.clone();
+      }
+
+      const dispersedPos = openPos.clone().multiplyScalar(2.3 + Math.random() * 1.2);
+      sprite.position.copy(dispersedPos);
+
+      textSpritesGroup.add(sprite);
+      spriteData.push({
+        sprite,
+        budPos,
+        openPos,
+        dispersedPos,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 0.6,
+        isPink
+      });
+    });
+
+    /**
+     * ============================================================================
+     * 6. AMBIENT STARDUST & RISING GOLDEN EMBERS FROM ROSE CORE
+     * ============================================================================
+     */
+    const starCount = 900;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 110;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 110;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 110;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 0.18,
+      map: glowTexture,
+      color: 0xfbcfe8,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // Rising golden-pink embers drifting upward from the blooming rose heart
+    const emberCount = 260;
+    const emberGeo = new THREE.BufferGeometry();
+    const emberPos = new Float32Array(emberCount * 3);
+    const emberVel = new Float32Array(emberCount);
+    for (let i = 0; i < emberCount; i++) {
+      const r = Math.random() * 4.5;
+      const a = Math.random() * Math.PI * 2;
+      emberPos[i * 3] = Math.cos(a) * r;
+      emberPos[i * 3 + 1] = 1.5 + Math.random() * 11;
+      emberPos[i * 3 + 2] = Math.sin(a) * r;
+      emberVel[i] = 0.015 + Math.random() * 0.03;
+    }
+    emberGeo.setAttribute("position", new THREE.BufferAttribute(emberPos, 3));
+    const emberMat = new THREE.PointsMaterial({
+      size: 0.22,
+      map: glowTexture,
+      color: 0xfde68a,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const risingEmbers = new THREE.Points(emberGeo, emberMat);
+    roseGroup.add(risingEmbers);
+
+    /**
+     * ============================================================================
+     * 7. INTERACTIVE UI STATE, STORY CHOREOGRAPHY & POINTER RIPPLE
+     * ============================================================================
+     */
+    let storyMode = true; // Automatically cycles Nebula -> Bud -> Full Bloom -> Gentle Close
+    let assembleProgress = 0.0; // 0 = cosmic nebula, 1 = formed rose
+    let bloomProgress = 0.0;    // 0 = closed bud, 1 = wide full bloom
+    let targetBloom = 0.0;
+    let shockwaveForce = 0.0;   // Impulse for Heart Shockwave burst
+    let currentLangIndex = 0;
+
+    const counterEl = document.getElementById("particle-counter");
+    const stageBadgeEl = document.getElementById("stage-badge");
+    const spotlightTextEl = document.getElementById("spotlight-text");
+    const spotlightLangEl = document.getElementById("spotlight-lang");
+    const bloomSlider = document.getElementById("bloom-slider");
+    const bloomPctEl = document.getElementById("bloom-pct");
+
+    const btnStory = document.getElementById("btn-story");
+    const storyLabel = document.getElementById("story-label");
+    const storyDot = document.getElementById("story-dot");
+    const btnBloomToggle = document.getElementById("btn-bloom-toggle");
+    const bloomBtnLabel = document.getElementById("bloom-btn-label");
+    const btnBurst = document.getElementById("btn-burst");
+    const btnRotate = document.getElementById("btn-rotate");
+    const rotateLabel = document.getElementById("rotate-label");
+    const btnResetCam = document.getElementById("btn-reset-cam");
+    const btnToggleHud = document.getElementById("btn-toggle-hud");
+    const btnRestoreHud = document.getElementById("btn-restore-hud");
+    const languageCard = document.getElementById("language-card");
+
+    const hoverTooltip = document.getElementById("hover-tooltip");
+    const tooltipPhrase = document.getElementById("tooltip-phrase");
+    const tooltipLang = document.getElementById("tooltip-lang");
+
+    function updateBloomUI(val) {
+      const pct = Math.round(val * 100);
+      bloomSlider.value = pct;
+      bloomPctEl.textContent = pct + "%";
+      bloomBtnLabel.textContent = val > 0.5 ? "Close Petals" : "Open Petals";
+    }
+
+    function setStoryMode(enabled) {
+      storyMode = enabled;
+      if (storyMode) {
+        storyLabel.textContent = "Story Mode: On";
+        btnStory.classList.add("active");
+        storyDot.classList.remove("hidden");
+      } else {
+        storyLabel.textContent = "Story Mode: Off";
+        btnStory.classList.remove("active");
+        storyDot.classList.add("hidden");
+        stageBadgeEl.textContent = "Interactive Mode";
+      }
+    }
+
+    function showNextLanguage(random = false) {
+      if (random) {
+        currentLangIndex = Math.floor(Math.random() * LANGUAGES_OF_LOVE.length);
+      } else {
+        currentLangIndex = (currentLangIndex + 1) % LANGUAGES_OF_LOVE.length;
+      }
+      const entry = LANGUAGES_OF_LOVE[currentLangIndex];
+      spotlightTextEl.textContent = entry.text;
+      spotlightLangEl.textContent = entry.lang;
+    }
+
+    let langInterval = setInterval(() => showNextLanguage(false), 3000);
+
+    languageCard.addEventListener("click", () => {
+      clearInterval(langInterval);
+      showNextLanguage(true);
+      langInterval = setInterval(() => showNextLanguage(false), 3000);
+    });
+
+    // Story Mode toggle
+    btnStory.addEventListener("click", () => {
+      setStoryMode(!storyMode);
+    });
+
+    // Manual Bloom Slider disables Story Mode so user has direct control
+    bloomSlider.addEventListener("input", (e) => {
+      setStoryMode(false);
+      targetBloom = parseFloat(e.target.value) / 100;
+      updateBloomUI(targetBloom);
+    });
+
+    // Quick Open / Close Petals button
+    btnBloomToggle.addEventListener("click", () => {
+      setStoryMode(false);
+      targetBloom = targetBloom > 0.5 ? 0.0 : 1.0;
+      updateBloomUI(targetBloom);
+    });
+
+    // Heart Shockwave Burst (button or double-click/tap on canvas)
+    function triggerShockwave() {
+      shockwaveForce = 1.0;
+      showNextLanguage(true);
+    }
+
+    btnBurst.addEventListener("click", triggerShockwave);
+    renderer.domElement.addEventListener("dblclick", triggerShockwave);
+
+    // Auto-Rotate toggle
+    btnRotate.addEventListener("click", () => {
+      controls.autoRotate = !controls.autoRotate;
+      if (controls.autoRotate) {
+        rotateLabel.textContent = "Orbit: On";
+        btnRotate.classList.add("active");
+      } else {
+        rotateLabel.textContent = "Orbit: Off";
+        btnRotate.classList.remove("active");
+      }
+    });
+
+    // Reset Camera smoothly
+    let resettingCamera = false;
+    btnResetCam.addEventListener("click", () => {
+      resettingCamera = true;
+    });
+
+    // Clean View (Hide / Show UI)
+    btnToggleHud.addEventListener("click", () => {
+      document.body.classList.add("ui-hidden");
+      btnRestoreHud.classList.remove("hidden");
+    });
+
+    btnRestoreHud.addEventListener("click", () => {
+      document.body.classList.remove("ui-hidden");
+      btnRestoreHud.classList.add("hidden");
+    });
+
+    // Raycaster & Pointer Ripple Interaction for 3D Language Whispers
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2(-99, -99);
+    const pointerWorld3D = new THREE.Vector3(0, 999, 0);
+    const interactionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    let pointerActive = false;
+
+    function handlePointerMove(clientX, clientY) {
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+      pointerActive = true;
+
+      // Project pointer onto camera-facing plane through rose center for gentle particle ripple
+      interactionPlane.normal.copy(camera.position).normalize();
+      raycaster.setFromCamera(pointerNDC, camera);
+      raycaster.ray.intersectPlane(interactionPlane, pointerWorld3D);
+      roseGroup.worldToLocal(pointerWorld3D);
+
+      // Check intersection with floating 3D text sprites to show language tooltip
+      const intersects = raycaster.intersectObjects(textSpritesGroup.children);
+      if (intersects.length > 0 && assembleProgress > 0.65) {
+        const hit = intersects[0].object;
+        tooltipPhrase.textContent = hit.userData.text;
+        tooltipLang.textContent = hit.userData.lang;
+        hoverTooltip.style.left = `${clientX}px`;
+        hoverTooltip.style.top = `${Math.max(64, clientY - 14)}px`;
+        hoverTooltip.classList.remove("opacity-0");
+      } else {
+        hoverTooltip.classList.add("opacity-0");
+      }
+    }
+
+    window.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY));
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches.length > 0) {
+          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener("touchend", () => {
+      pointerActive = false;
+      hoverTooltip.classList.add("opacity-0");
+    });
+
+    // Responsive Resize Handling
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    /**
+     * ============================================================================
+     * 8. MAIN ANIMATION LOOP (CINEMATIC STORY CHOREOGRAPHY + REAL-TIME BLOOM)
+     * ============================================================================
+     */
+    const clock = new THREE.Clock();
+    const tempBud = new THREE.Vector3();
+    const tempOpen = new THREE.Vector3();
+    const tempTarget = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const elapsed = clock.getElapsedTime();
+
+      // --- A. Cinematic Story Mode Choreography (26-second repeating loop) ---
+      let targetAssemble = 1.0;
+      if (storyMode) {
+        const cycle = elapsed % 26.0;
+        if (cycle < 3.5) {
+          // 0s -> 3.5s: Nebula swirling into tight rosebud
+          targetAssemble = Math.min(1.0, cycle / 3.2);
+          targetBloom = 0.05;
+          stageBadgeEl.textContent = "Story Mode: Forming Rosebud";
+        } else if (cycle < 10.5) {
+          // 3.5s -> 10.5s: Dramatic slow-motion unfurling into wide full bloom!
+          targetAssemble = 1.0;
+          const t = (cycle - 3.5) / 7.0;
+          // Smooth ease-in-out curve
+          targetBloom = t * t * (3 - 2 * t);
+          stageBadgeEl.textContent = "Story Mode: Petals Opening";
+        } else if (cycle < 19.0) {
+          // 10.5s -> 19.0s: Full luminous bloom & gentle breathing
+          targetAssemble = 1.0;
+          targetBloom = 0.94 + Math.sin((cycle - 10.5) * 1.4) * 0.06;
+          stageBadgeEl.textContent = "Story Mode: Full Bloom";
+        } else {
+          // 19.0s -> 26.0s: Gracefully folding back into a bud
+          targetAssemble = 1.0;
+          const t = (cycle - 19.0) / 7.0;
+          targetBloom = 1.0 - t * t * (3 - 2 * t) * 0.95;
+          stageBadgeEl.textContent = "Story Mode: Gentle Embrace";
+        }
+        updateBloomUI(targetBloom);
+      }
+
+      // Smooth damping for assembly, petal openness, and shockwave decay
+      assembleProgress += (targetAssemble - assembleProgress) * 0.04;
+      bloomProgress += (targetBloom - bloomProgress) * 0.045;
+      shockwaveForce *= 0.92;
+
+      // Update live whisper counter in header
+      const activeWhispers = Math.round(assembleProgress * TOTAL_PARTICLES);
+      counterEl.textContent = activeWhispers.toLocaleString();
+
+      // Golden core glow intensifies as petals open
+      coreLightSprite.material.opacity = (0.2 + bloomProgress * 0.45) * assembleProgress;
+      const coreScale = 3.2 + bloomProgress * 3.0 + Math.sin(elapsed * 2.0) * 0.3;
+      coreLightSprite.scale.set(coreScale, coreScale, 1);
+
+      // --- B. Update All 22,000 Particle Positions ---
+      const posAttr = roseGeometry.attributes.position;
+      const posArr = posAttr.array;
+
+      const swirlStrength = (1.0 - assembleProgress) * 1.65;
+      const breathe = 1.0 + Math.sin(elapsed * 1.8) * 0.018 * assembleProgress;
+
+      for (let i = 0; i < TOTAL_PARTICLES; i++) {
+        const i3 = i * 3;
+        const phase = phases[i];
+        const isPetal = particleTypes[i] === 0;
+        const lNorm = layerNorms[i];
+
+        // Cascading petal bloom: outer petals open slightly earlier than inner core!
+        let localBloom = bloomProgress;
+        if (isPetal) {
+          const cascadeOffset = (lNorm - 0.5) * 0.22;
+          localBloom = Math.max(0, Math.min(1, bloomProgress * 1.15 + cascadeOffset * Math.sin(bloomProgress * Math.PI)));
         }
 
-        function decodeUTF8Base64(str) {
-            let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
-            while (b64.length % 4) b64 += '=';
-            const bin = atob(b64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            return JSON.parse(new TextDecoder().decode(bytes));
+        // Interpolate between Closed Bud pose and Wide Open Bloom pose
+        const bx = budPositions[i3];
+        const by = budPositions[i3 + 1];
+        const bz = budPositions[i3 + 2];
+
+        const ox = openPositions[i3];
+        const oy = openPositions[i3 + 1];
+        const oz = openPositions[i3 + 2];
+
+        let tx = (bx + (ox - bx) * localBloom) * breathe;
+        let ty = (by + (oy - by) * localBloom) * breathe;
+        let tz = (bz + (oz - bz) * localBloom) * breathe;
+
+        // Apply Heart Shockwave radial impulse when triggered
+        if (shockwaveForce > 0.005) {
+          const wave = Math.sin(lNorm * Math.PI - shockwaveForce * 4.0) * shockwaveForce * 2.2;
+          tx *= 1.0 + wave * 0.35;
+          ty += wave * 0.65;
+          tz *= 1.0 + wave * 0.35;
         }
 
-        function loadGiftFromURL() {
-            const params = new URLSearchParams(window.location.search);
-
-            // Locked mode: always show her exact view and ignore any #gift token
-            if (LOCKED_VIEW && !params.has('edit')) {
-                isRecipientMode = true;
-                document.body.classList.add('recipient-mode');
-                applyStateToDOM();
-                return;
-            }
-
-            // Editor mode (only reachable with ?edit in the URL)
-            const hash = window.location.hash || '';
-            const token = hash.startsWith('#gift=') ? hash.slice(6).split('&')[0] : params.get('gift');
-
-            if (token) {
-                isRecipientMode = true;
-                document.body.classList.add('recipient-mode');
-                try {
-                    const data = decodeUTF8Base64(token);
-                    if (data.t) giftState.tag = data.t;
-                    if (data.s) giftState.signoff = data.s;
-                    if (data.v) giftState.verse = data.v;
-                    if (data.m) giftState.musicMode = data.m;
-                    if (data.h) giftState.noteTitle = data.h;
-                    if (Array.isArray(data.n) && data.n.length > 0) {
-                        giftState.notes = data.n.filter(Boolean);
-                    }
-                } catch (err) {
-                    console.warn('Could not parse gift link payload:', err);
-                }
-            } else {
-                isRecipientMode = false;
-                document.body.classList.remove('recipient-mode');
-            }
-
-            applyStateToDOM();
+        // Gentle pointer/touch ripple parting nearby particles
+        if (pointerActive && assembleProgress > 0.7) {
+          const dxp = tx - pointerWorld3D.x;
+          const dyp = ty - pointerWorld3D.y;
+          const dzp = tz - pointerWorld3D.z;
+          const distSq = dxp * dxp + dyp * dyp + dzp * dzp;
+          if (distSq < 6.25 && distSq > 0.0001) {
+            const dist = Math.sqrt(distSq);
+            const push = (1.0 - dist / 2.5) * 0.65;
+            tx += (dxp / dist) * push;
+            ty += (dyp / dist) * push;
+            tz += (dzp / dist) * push;
+          }
         }
 
-        function applyStateToDOM() {
-            document.getElementById('verseDisplay').textContent = giftState.verse;
-            document.getElementById('popupHeading').textContent = giftState.noteTitle;
-            document.getElementById('popupSignoff').textContent = giftState.signoff;
-            document.getElementById('popupBody').textContent = giftState.notes[currentNoteIndex] || giftState.notes[0];
+        const dx = dispersedPositions[i3];
+        const dy = dispersedPositions[i3 + 1];
+        const dz = dispersedPositions[i3 + 2];
+
+        let x = dx + (tx - dx) * assembleProgress;
+        let y = dy + (ty - dy) * assembleProgress;
+        let z = dz + (tz - dz) * assembleProgress;
+
+        // Nebula spiral vortex during initial assembly
+        if (swirlStrength > 0.005) {
+          const angle = swirlStrength * Math.sin(elapsed * 0.6 + phase * 0.3) * 0.55;
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          const rx = x * cosA - z * sinA;
+          const rz = x * sinA + z * cosA;
+          x = rx;
+          z = rz;
         }
 
-        function buildShareableURL() {
-            const payload = {
-                t: giftState.tag,
-                s: giftState.signoff,
-                v: giftState.verse,
-                m: giftState.musicMode,
-                h: giftState.noteTitle,
-                n: giftState.notes
-            };
-            const encoded = encodeUTF8Base64(payload);
-            return `${window.location.origin}${window.location.pathname}#gift=${encoded}`;
+        const shimmer = Math.sin(elapsed * 2.2 + phase) * 0.022;
+        posArr[i3] = x + shimmer;
+        posArr[i3 + 1] = y + Math.cos(elapsed * 1.9 + phase) * 0.022;
+        posArr[i3 + 2] = z + shimmer;
+      }
+      posAttr.needsUpdate = true;
+
+      // --- C. Update Floating 3D Language Sprites (follow petal expansion) ---
+      for (let i = 0; i < spriteData.length; i++) {
+        const item = spriteData[i];
+        tempBud.copy(item.budPos);
+        tempOpen.copy(item.openPos);
+        tempTarget.lerpVectors(tempBud, tempOpen, bloomProgress);
+
+        item.sprite.position.lerpVectors(item.dispersedPos, tempTarget, assembleProgress);
+        item.sprite.position.y += Math.sin(elapsed * item.speed + item.phase) * 0.14;
+
+        const pulse = 0.55 + 0.35 * Math.sin(elapsed * 1.6 + item.phase);
+        item.sprite.material.opacity = pulse * (0.35 + 0.65 * assembleProgress);
+      }
+
+      // --- D. Update Rising Golden Stardust Embers ---
+      const eArr = emberGeo.attributes.position.array;
+      for (let i = 0; i < emberCount; i++) {
+        const i3 = i * 3;
+        eArr[i3 + 1] += emberVel[i] * (0.6 + bloomProgress * 0.8);
+        eArr[i3] += Math.sin(elapsed * 1.5 + i) * 0.006;
+        if (eArr[i3 + 1] > 12.5) {
+          const r = Math.random() * (1.8 + bloomProgress * 3.2);
+          const a = Math.random() * Math.PI * 2;
+          eArr[i3] = Math.cos(a) * r;
+          eArr[i3 + 1] = 1.6 + Math.random() * 1.5;
+          eArr[i3 + 2] = Math.sin(a) * r;
         }
+      }
+      emberGeo.attributes.position.needsUpdate = true;
+      emberMat.opacity = (0.35 + bloomProgress * 0.45) * assembleProgress;
 
-        /* ==========================================================================
-           2. CONTINUOUS LOOPING BACKGROUND MUSIC (mirrors.mp3 + BUILT-IN PIANO FALLBACK)
-           ========================================================================== */
-        const bgAudio = document.getElementById('bgMusic');
-        let isMusicPlaying = false;
-        let usingSynthFallback = false;
-        let audioCtx = null;
-        let synthLoopTimeout = null;
+      // Gentle breeze sway & slow celestial drift
+      roseGroup.rotation.z = Math.sin(elapsed * 0.65) * 0.038;
+      starField.rotation.y = elapsed * 0.015;
 
-        // Emotional Warm Piano & String Pad Progression (inspired by "Mirrors" ballad feel)
-        const ROMANTIC_BALLAD_CHORDS = [
-            { pad: [130.81, 196.00, 246.94], melody: [523.25, 493.88, 392.00, 493.88] }, // Cmaj7
-            { pad: [110.00, 164.81, 220.00], melody: [523.25, 587.33, 659.25, 587.33] }, // Am7
-            { pad: [87.31,  130.81, 174.61], melody: [523.25, 493.88, 440.00, 392.00] }, // Fmaj7
-            { pad: [98.00,  146.83, 196.00], melody: [440.00, 493.88, 523.25, 392.00] }  // G6
-        ];
-
-        function triggerSynthChordBar(barIdx) {
-            if (!isMusicPlaying || !usingSynthFallback) return;
-            if (!audioCtx) {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AC();
-            }
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-
-            const now = audioCtx.currentTime + 0.04;
-            const bar = ROMANTIC_BALLAD_CHORDS[barIdx % ROMANTIC_BALLAD_CHORDS.length];
-            const barDuration = 3.2;
-
-            // Warm string pad
-            bar.pad.forEach(freq => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, now);
-                gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.linearRampToValueAtTime(0.045, now + 0.45);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + barDuration + 0.3);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now);
-                osc.stop(now + barDuration + 0.35);
-            });
-
-            // Gentle piano chimes
-            bar.melody.forEach((freq, step) => {
-                const noteTime = now + step * 0.8;
-                const osc = audioCtx.createOscillator();
-                const overtone = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                const overGain = audioCtx.createGain();
-
-                osc.type = 'triangle';
-                overtone.type = 'sine';
-                osc.frequency.setValueAtTime(freq, noteTime);
-                overtone.frequency.setValueAtTime(freq * 2, noteTime);
-
-                overGain.gain.setValueAtTime(0.12, noteTime);
-                overGain.gain.exponentialRampToValueAtTime(0.0001, noteTime + 0.7);
-
-                gain.gain.setValueAtTime(0.0001, noteTime);
-                gain.gain.linearRampToValueAtTime(0.11, noteTime + 0.03);
-                gain.gain.exponentialRampToValueAtTime(0.0001, noteTime + 1.4);
-
-                osc.connect(gain);
-                overtone.connect(overGain);
-                overGain.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                osc.start(noteTime);
-                overtone.start(noteTime);
-                osc.stop(noteTime + 1.45);
-                overtone.stop(noteTime + 1.45);
-            });
-
-            synthLoopTimeout = setTimeout(() => {
-                triggerSynthChordBar(barIdx + 1);
-            }, barDuration * 1000);
+      // Smooth camera reset if requested
+      if (resettingCamera) {
+        camera.position.lerp(defaultCamPos, 0.07);
+        controls.target.lerp(new THREE.Vector3(0, 0.6, 0), 0.07);
+        if (camera.position.distanceTo(defaultCamPos) < 0.08) {
+          camera.position.copy(defaultCamPos);
+          resettingCamera = false;
         }
-
-        function startBackgroundMusic() {
-            if (isMusicPlaying) return;
-            isMusicPlaying = true;
-            updateMusicHUD();
-
-            if (giftState.musicMode === 'piano') {
-                usingSynthFallback = true;
-                triggerSynthChordBar(0);
-                return;
-            }
-
-            // Try playing ./mirrors.mp3 (or uploaded local test MP3) on seamless loop
-            bgAudio.loop = true;
-            bgAudio.volume = 0.85;
-            const playPromise = bgAudio.play();
-
-            if (playPromise !== undefined) {
-                playPromise.then(() => {
-                    usingSynthFallback = false;
-                }).catch(() => {
-                    // If mirrors.mp3 is not uploaded to GitHub yet, smoothly play built-in romantic piano ballad
-                    usingSynthFallback = true;
-                    triggerSynthChordBar(0);
-                });
-            }
-        }
-
-        function stopBackgroundMusic() {
-            isMusicPlaying = false;
-            clearTimeout(synthLoopTimeout);
-            bgAudio.pause();
-            if (audioCtx && audioCtx.state === 'running') {
-                audioCtx.suspend();
-            }
-            updateMusicHUD();
-        }
-
-        function toggleBackgroundMusic() {
-            if (isMusicPlaying) {
-                stopBackgroundMusic();
-            } else {
-                startBackgroundMusic();
-            }
-        }
-
-        function toggleWarmTheme() {
-            const isSunlit = document.body.classList.toggle('sunlit-theme');
-            document.getElementById('themeIcon').textContent = isSunlit ? '🌙' : '☀️';
-        }
-
-        function updateMusicHUD() {
-            const pill = document.getElementById('musicPillBtn');
-            const label = document.getElementById('musicStatusLabel');
-            if (isMusicPlaying) {
-                pill.classList.add('playing');
-                label.textContent = 'Playing ♥';
-            } else {
-                pill.classList.remove('playing');
-                label.textContent = 'Paused';
-            }
-        }
-
-        // If ./mirrors.mp3 fails to load at network level, fallback seamlessly to piano
-        bgAudio.addEventListener('error', () => {
-            if (isMusicPlaying && !usingSynthFallback) {
-                usingSynthFallback = true;
-                triggerSynthChordBar(0);
-            }
-        });
-
-        /* ==========================================================================
-           3. LUSH 3D ROTATING COLORFUL ASCII BOUQUET ENGINE
-           ========================================================================== */
-        const bouquetCanvas = document.getElementById('asciiBouquetCanvas');
-        const bctx = bouquetCanvas.getContext('2d');
-        const touchZone = document.getElementById('bouquetTouchZone');
-
-        let bWidth = 520;
-        let bHeight = 460;
-        let asciiPoints = [];
-        let bloomProgress = 0; // Smooth 0 -> 1 blooming entrance animation
-        let pulseBoost = 0;    // Gentle pulse when she touches the flowers
-
-        let angleY = 0;
-        let angleX = 0.08;
-        let velY = 0.011;
-        let isDragging = false;
-        let pointerDownX = 0;
-        let pointerDownY = 0;
-        let lastX = 0;
-        let lastY = 0;
-        let hasDragged = false;
-
-        function generateUltraLushBouquet() {
-            asciiPoints = [];
-
-            // Helper: Build a multi-layered 3D Rose (spiral velvet petals + golden core)
-            function add3DRose(cx, cy, cz, radius, palette, chars) {
-                const layers = 9;
-                for (let l = 0; l <= layers; l++) {
-                    const frac = l / layers;
-                    const count = l === 0 ? 1 : Math.floor(7 + frac * 22);
-                    for (let i = 0; i < count; i++) {
-                        const theta = (i / count) * Math.PI * 2 + l * 0.62;
-                        const spiralCup = 0.84 + 0.22 * Math.sin(theta * 3 + l * 1.1);
-                        const r = frac * radius * spiralCup;
-
-                        const px = cx + Math.cos(theta) * r;
-                        const py = cy + Math.sin(theta) * r * 0.9;
-                        // Cupped 3D rose depth profile
-                        const pz = cz + Math.cos(frac * Math.PI * 0.55) * (radius * 0.55) + Math.sin(theta * 4) * 3.5;
-
-                        let color = palette[l % palette.length];
-                        let ch = chars[(l + i) % chars.length];
-                        let size = 11.5;
-
-                        if (frac < 0.22) {
-                            color = '#FDE047';
-                            ch = '♥';
-                            size = 11;
-                        }
-                        asciiPoints.push({ x: px, y: py, z: pz, color, ch, size, layer: frac });
-                    }
-                }
-            }
-
-            // Helper: Build a 3D Sunflower / Daisy / Cosmos with distinct sculpted petals
-            function add3DPetalFlower(cx, cy, cz, radius, petalCount, coreColor, petalColors, chars) {
-                const rings = 8;
-                for (let r = 0; r <= rings; r++) {
-                    const frac = r / rings;
-                    const count = r === 0 ? 1 : Math.floor(9 + frac * 24);
-                    for (let i = 0; i < count; i++) {
-                        const theta = (i / count) * Math.PI * 2 + r * 0.25;
-                        const lobe = frac < 0.34 ? 1 : (0.66 + 0.42 * Math.abs(Math.cos(theta * (petalCount / 2))));
-                        const rad = frac * radius * lobe;
-
-                        const px = cx + Math.cos(theta) * rad;
-                        const py = cy + Math.sin(theta) * rad * 0.92;
-                        const pz = cz + Math.cos(frac * Math.PI * 0.5) * (radius * 0.44) + Math.sin(theta * petalCount) * 3;
-
-                        const isCore = frac < 0.34;
-                        const color = isCore ? coreColor : petalColors[(r + i) % petalColors.length];
-                        const ch = isCore ? '@' : chars[(r + i) % chars.length];
-                        asciiPoints.push({ x: px, y: py, z: pz, color, ch, size: isCore ? 11.5 : 11, layer: frac });
-                    }
-                }
-            }
-
-            // Helper: Curved 3D Stem + Sculpted Fern Leaves + Baby's Breath Sparkles
-            function add3DStemAndFoliage(fx, fy, fz, addSparkles = false) {
-                const steps = 26;
-                const stemColors = ['#4ADE80', '#22C55E', '#16A34A', '#86EFAC'];
-                for (let s = 0; s <= steps; s++) {
-                    const t = s / steps;
-                    const sx = fx * (1 - t) + Math.sin(t * Math.PI) * (fx * 0.14);
-                    const sy = fy + (62 - fy) * t;
-                    const sz = fz * (1 - t) + Math.sin(t * Math.PI) * (fz * 0.14);
-
-                    asciiPoints.push({
-                        x: sx,
-                        y: sy,
-                        z: sz,
-                        color: stemColors[s % stemColors.length],
-                        ch: s % 3 === 0 ? '|' : ':',
-                        size: 10.5,
-                        layer: t
-                    });
-
-                    // Sculpted 3D leaves branching off stems
-                    if (s === 8 || s === 15) {
-                        const side = s === 8 ? 1 : -1;
-                        for (let l = 1; l <= 7; l++) {
-                            const leafWidth = Math.sin((l / 7) * Math.PI) * 5;
-                            for (let w = -1; w <= 1; w++) {
-                                asciiPoints.push({
-                                    x: sx + side * l * 4.8,
-                                    y: sy - l * 2.4 + w * leafWidth * 0.5,
-                                    z: sz + w * leafWidth,
-                                    color: l > 4 ? '#86EFAC' : '#22C55E',
-                                    ch: w === 0 ? '~' : '*',
-                                    size: 10,
-                                    layer: 0.6
-                                });
-                            }
-                        }
-                    }
-                }
-
-                // Delicate Baby's Breath white/gold sparkles around upper stems
-                if (addSparkles) {
-                    for (let b = 0; b < 7; b++) {
-                        const ang = (b / 7) * Math.PI * 2;
-                        asciiPoints.push({
-                            x: fx + Math.cos(ang) * 28,
-                            y: fy + Math.sin(ang) * 22,
-                            z: fz + Math.sin(ang * 2) * 18,
-                            color: b % 2 === 0 ? '#FFFBEB' : '#FDE68A',
-                            ch: b % 2 === 0 ? '✿' : '·',
-                            size: 11,
-                            layer: 0.9
-                        });
-                    }
-                }
-            }
-
-            // 13 Lush, Overlapping 3D Blooms forming a full, generous romantic dome
-            const crimsonPalette = ['#FF1E56', '#E11D48', '#FB7185', '#FDA4AF'];
-            const blushPalette   = ['#FF758F', '#FF8FA3', '#FFB3C6', '#FFE5EC'];
-            const goldPalette    = ['#FBBF24', '#F59E0B', '#FDE047', '#FEF08A'];
-            const whitePalette   = ['#FFFFFF', '#FFF1F2', '#FFE4E6', '#FEF3C7'];
-            const lilacPalette   = ['#C084FC', '#E879F9', '#F472B6', '#F3E8FF'];
-
-            // Crown Center Velvet Rose
-            add3DStemAndFoliage(0, -104, 14, true);
-            add3DRose(0, -104, 14, 33, crimsonPalette, ['@', '#', '♥', '&']);
-
-            // Upper Left & Right Blush Peonies / Cosmos
-            add3DStemAndFoliage(-44, -92, 18, true);
-            add3DPetalFlower(-44, -92, 18, 30, 8, '#FDE047', blushPalette, ['@', '*', '+', '✿']);
-
-            add3DStemAndFoliage(44, -90, 16, true);
-            add3DPetalFlower(44, -90, 16, 30, 8, '#FDE047', blushPalette, ['@', '*', '+', '✿']);
-
-            // Back Crown Blooms for Full 360-Degree Beauty when Spun
-            add3DStemAndFoliage(-26, -96, -26, false);
-            add3DRose(-26, -96, -26, 29, lilacPalette, ['@', '#', '*']);
-
-            add3DStemAndFoliage(28, -94, -26, false);
-            add3DRose(28, -94, -26, 29, crimsonPalette, ['@', '#', '♥']);
-
-            // Mid-Left & Mid-Right Sunlit Golden Sunflowers
-            add3DStemAndFoliage(-74, -52, 8, true);
-            add3DPetalFlower(-74, -52, 8, 32, 14, '#78350F', goldPalette, ['#', '*', '+']);
-
-            add3DStemAndFoliage(74, -50, 10, true);
-            add3DPetalFlower(74, -50, 10, 32, 14, '#78350F', goldPalette, ['#', '*', '+']);
-
-            // Front Focal Crimson & Rose-Gold Roses
-            add3DStemAndFoliage(-32, -46, 36, false);
-            add3DRose(-32, -46, 36, 31, crimsonPalette, ['@', '#', '♥']);
-
-            add3DStemAndFoliage(34, -44, 34, false);
-            add3DRose(34, -44, 34, 31, blushPalette, ['@', '#', '♥']);
-
-            // Lower Front White Daisies & Lavender Accents
-            add3DStemAndFoliage(-54, -16, 24, true);
-            add3DPetalFlower(-54, -16, 24, 26, 10, '#FBBF24', whitePalette, ['*', '+', 'o']);
-
-            add3DStemAndFoliage(54, -16, 24, true);
-            add3DPetalFlower(54, -16, 24, 26, 10, '#FBBF24', whitePalette, ['*', '+', 'o']);
-
-            add3DStemAndFoliage(0, -18, 42, false);
-            add3DPetalFlower(0, -18, 42, 27, 8, '#FDE047', lilacPalette, ['@', '*', '✿']);
-
-            add3DStemAndFoliage(0, -48, -38, false);
-            add3DPetalFlower(0, -48, -38, 30, 12, '#F59E0B', goldPalette, ['#', '*', '+']);
-
-            // Tapered 3D Emerald & Satin-Ribbon Cone Wrap (y: 26 -> 132)
-            const wrapRows = 19;
-            const wrapGreens = ['#34D399', '#10B981', '#059669', '#6EE7B7'];
-            for (let row = 0; row <= wrapRows; row++) {
-                const t = row / wrapRows;
-                const wy = 26 + t * 106;
-                const rad = 64 * (1 - t * 0.83) + 6;
-                const cols = Math.max(10, Math.floor(rad * 0.72));
-
-                for (let c = 0; c < cols; c++) {
-                    const ang = (c / cols) * Math.PI * 2;
-                    const wx = Math.cos(ang) * rad;
-                    const wz = Math.sin(ang) * rad;
-
-                    const isSatinRibbon = row === 6 || row === 7;
-                    const isGoldTrim = row === 0 || row === 8;
-
-                    asciiPoints.push({
-                        x: wx,
-                        y: wy,
-                        z: wz,
-                        color: isSatinRibbon ? '#FF2A5F' : (isGoldTrim ? '#FBBF24' : wrapGreens[row % wrapGreens.length]),
-                        ch: isSatinRibbon ? '♥' : (isGoldTrim ? '~' : (row % 2 === 0 ? '/' : '\\')),
-                        size: isSatinRibbon ? 11.5 : 10,
-                        layer: t
-                    });
-                }
-            }
-
-            // 3D Satin Bow Loops on the Front of the Ribbon Wrap (y ~ 63, z ~ 46)
-            for (let side of [-1, 1]) {
-                for (let b = 0; b <= 16; b++) {
-                    const t = (b / 16) * Math.PI * 2;
-                    const bx = side * (12 + Math.cos(t) * 11);
-                    const by = 63 + Math.sin(t) * 7.5;
-                    const bz = 44 + Math.sin(t) * 4;
-                    asciiPoints.push({
-                        x: bx,
-                        y: by,
-                        z: bz,
-                        color: '#FB7185',
-                        ch: '♥',
-                        size: 11,
-                        layer: 0.5
-                    });
-                }
-            }
-        }
-
-        function resizeBouquetCanvas() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            bWidth = window.innerWidth || 460;
-            bHeight = window.innerHeight || 640;
-            bouquetCanvas.width = bWidth * dpr;
-            bouquetCanvas.height = bHeight * dpr;
-            bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        window.addEventListener('resize', resizeBouquetCanvas);
-
-        // Touch & Mouse Drag to Spin/Tilt + Tap to Pop Up Love Note!
-        touchZone.addEventListener('pointerdown', (e) => {
-            isDragging = true;
-            hasDragged = false;
-            pointerDownX = lastX = e.clientX;
-            pointerDownY = lastY = e.clientY;
-        });
-
-        window.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            const dx = e.clientX - lastX;
-            const dy = e.clientY - lastY;
-            if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 6) {
-                hasDragged = true;
-            }
-            angleY += dx * 0.013;
-            angleX = Math.max(-0.42, Math.min(0.45, angleX + dy * 0.008));
-            velY = dx * 0.0022;
-            lastX = e.clientX;
-            lastY = e.clientY;
-        });
-
-        window.addEventListener('pointerup', (e) => {
-            if (isDragging && !hasDragged) {
-                // She touched the bouquet! Burst petals, pulse flowers, ensure music plays & pop up love note
-                pulseBoost = 1;
-                startBackgroundMusic();
-                spawnHeartBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight * 0.44, 28);
-                openLovePopup();
-            }
-            isDragging = false;
-        });
-
-        function render3DBouquetLoop(nowMs) {
-            bctx.clearRect(0, 0, bWidth, bHeight);
-
-            // Smooth blooming entrance
-            if (bloomProgress < 1) {
-                bloomProgress = Math.min(1, bloomProgress + 0.022);
-            }
-            const easeBloom = 1 - Math.pow(1 - bloomProgress, 3);
-
-            if (pulseBoost > 0) {
-                pulseBoost = Math.max(0, pulseBoost - 0.035);
-            }
-
-            if (!isDragging) {
-                velY += (0.011 - velY) * 0.04;
-                angleY += velY;
-                angleX += (0.07 - angleX) * 0.03;
-            }
-
-            const cosY = Math.cos(angleY);
-            const sinY = Math.sin(angleY);
-            const cosX = Math.cos(angleX);
-            const sinX = Math.sin(angleX);
-            const floatY = Math.sin(nowMs * 0.002) * 5;
-            // Scale dynamically from viewport so the 3D bouquet spans 55–68% of screen height & 70–85% width
-            const targetSpan = Math.min(bWidth * 0.92, bHeight * 0.68);
-            const dynamicScale = (targetSpan / 225) * easeBloom * (1 + pulseBoost * 0.07);
-            const cx = bWidth / 2;
-            const cy = bHeight * 0.43 + floatY;
-            const fov = 420;
-
-            const projected = new Array(asciiPoints.length);
-
-            for (let i = 0; i < asciiPoints.length; i++) {
-                const pt = asciiPoints[i];
-
-                // Rotate around Y axis
-                const x1 = pt.x * cosY - pt.z * sinY;
-                const z1 = pt.x * sinY + pt.z * cosY;
-
-                // Subtle tilt around X axis
-                const y2 = pt.y * cosX - z1 * sinX;
-                const z2 = pt.y * sinX + z1 * cosX;
-
-                const persp = fov / (fov + z2 + 115);
-                projected[i] = {
-                    sx: cx + x1 * persp * dynamicScale,
-                    sy: cy + y2 * persp * dynamicScale,
-                    z: z2,
-                    persp,
-                    color: pt.color,
-                    ch: pt.ch,
-                    size: pt.size * persp * dynamicScale
-                };
-            }
-
-            projected.sort((a, b) => b.z - a.z);
-
-            bctx.textAlign = 'center';
-            bctx.textBaseline = 'middle';
-
-            for (let i = 0; i < projected.length; i++) {
-                const p = projected[i];
-                const alpha = Math.max(0.55, Math.min(1, (0.9 - p.z / 240) * easeBloom));
-                bctx.globalAlpha = alpha;
-                bctx.fillStyle = p.color;
-                bctx.shadowColor = p.color;
-                bctx.shadowBlur = 4;
-                const charPx = Math.max(13, Math.min(22, p.size * 1.2));
-                bctx.font = `700 ${charPx.toFixed(1)}px "JetBrains Mono", monospace`;
-                bctx.fillText(p.ch, p.sx, p.sy);
-            }
-
-            // Glowing Handwritten Label Positioned Directly Beneath the Ribbon Tip ("For you ♥")
-            bctx.globalAlpha = easeBloom;
-            bctx.fillStyle = '#FB7185';
-            bctx.shadowColor = '#F43F5E';
-            bctx.shadowBlur = 14;
-            bctx.font = '700 26px "Caveat", cursive';
-            bctx.fillText(giftState.tag, cx, cy + 148 * dynamicScale);
-            bctx.shadowBlur = 0;
-            bctx.globalAlpha = 1;
-
-            requestAnimationFrame(render3DBouquetLoop);
-        }
-
-        /* ==========================================================================
-           4. LOVE NOTE POPUP & AMBIENT WARM BOKEH PARTICLES
-           ========================================================================== */
-        function openLovePopup() {
-            applyStateToDOM();
-            document.getElementById('lovePopupBackdrop').classList.add('open');
-        }
-
-        function closeLovePopup() {
-            document.getElementById('lovePopupBackdrop').classList.remove('open');
-        }
-
-        function nextLoveNoteInPopup() {
-            if (!giftState.notes || giftState.notes.length === 0) return;
-            currentNoteIndex = (currentNoteIndex + 1) % giftState.notes.length;
-            applyStateToDOM();
-            spawnHeartBurst(window.innerWidth / 2, window.innerHeight * 0.35, 18);
-        }
-
-        function unlockAndBloom() {
-            document.getElementById('introVeil').classList.add('dismissed');
-            bloomProgress = 0.05;
-            startBackgroundMusic();
-            spawnHeartBurst(window.innerWidth / 2, window.innerHeight * 0.44, 34);
-        }
-
-        // Ambient Warm Bokeh & Floating Petals Canvas
-        const ambientCanvas = document.getElementById('ambientCanvas');
-        const actx = ambientCanvas.getContext('2d');
-        let aWidth = window.innerWidth;
-        let aHeight = window.innerHeight;
-        const embers = [];
-        const heartBursts = [];
-
-        function resizeAmbientCanvas() {
-            aWidth = ambientCanvas.width = window.innerWidth;
-            aHeight = ambientCanvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeAmbientCanvas);
-        resizeAmbientCanvas();
-
-        for (let i = 0; i < 42; i++) {
-            embers.push({
-                x: Math.random() * aWidth,
-                y: Math.random() * aHeight,
-                r: Math.random() * 2.4 + 0.8,
-                vy: -(Math.random() * 0.35 + 0.12),
-                phase: Math.random() * Math.PI * 2,
-                color: i % 3 === 0 ? '#FBBF24' : '#FB7185'
-            });
-        }
-
-        function spawnHeartBurst(x, y, count = 20) {
-            const colors = ['#FB7185', '#FDA4AF', '#FBBF24', '#FFF1F2', '#F43F5E'];
-            const symbols = ['♥', '✿', '✦', '♥'];
-            for (let i = 0; i < count; i++) {
-                const ang = Math.random() * Math.PI * 2;
-                const spd = Math.random() * 4.5 + 1.4;
-                heartBursts.push({
-                    x,
-                    y,
-                    vx: Math.cos(ang) * spd,
-                    vy: Math.sin(ang) * spd - 1.6,
-                    alpha: 1,
-                    size: Math.random() * 10 + 11,
-                    color: colors[i % colors.length],
-                    symbol: symbols[i % symbols.length]
-                });
-            }
-        }
-
-        function renderAmbientLoop() {
-            actx.clearRect(0, 0, aWidth, aHeight);
-
-            for (let i = 0; i < embers.length; i++) {
-                const e = embers[i];
-                e.y += e.vy;
-                e.phase += 0.018;
-                e.x += Math.sin(e.phase) * 0.3;
-                if (e.y < -12) {
-                    e.y = aHeight + 12;
-                    e.x = Math.random() * aWidth;
-                }
-                actx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(e.phase));
-                actx.fillStyle = e.color;
-                actx.beginPath();
-                actx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-                actx.fill();
-            }
-
-            for (let i = heartBursts.length - 1; i >= 0; i--) {
-                const p = heartBursts[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.05;
-                p.alpha -= 0.015;
-                if (p.alpha <= 0) {
-                    heartBursts.splice(i, 1);
-                    continue;
-                }
-                actx.globalAlpha = p.alpha;
-                actx.fillStyle = p.color;
-                actx.font = `700 ${p.size}px "JetBrains Mono", sans-serif`;
-                actx.fillText(p.symbol, p.x, p.y);
-            }
-
-            actx.globalAlpha = 1;
-            requestAnimationFrame(renderAmbientLoop);
-        }
-
-        /* ==========================================================================
-           5. CREATOR MODE CONTROLS & LINK GENERATION (ONLY WITH ?edit)
-           ========================================================================== */
-        function openCreatorModal() {
-            document.getElementById('inpTag').value = giftState.tag;
-            document.getElementById('inpSignoff').value = giftState.signoff;
-            document.getElementById('inpVerse').value = giftState.verse;
-            document.getElementById('inpMusicMode').value = giftState.musicMode;
-            document.getElementById('inpNoteTitle').value = giftState.noteTitle;
-            document.getElementById('inpNoteMain').value = giftState.notes[0] || '';
-            document.getElementById('inpNoteExtra1').value = giftState.notes[1] || '';
-            document.getElementById('inpNoteExtra2').value = giftState.notes[2] || '';
-            document.getElementById('creatorModalBackdrop').classList.add('open');
-        }
-
-        function closeCreatorModal() {
-            document.getElementById('creatorModalBackdrop').classList.remove('open');
-        }
-
-        function handleLocalAudioTest(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const blobUrl = URL.createObjectURL(file);
-            stopBackgroundMusic();
-            bgAudio.src = blobUrl;
-            giftState.musicMode = 'auto';
-            document.getElementById('inpMusicMode').value = 'auto';
-            startBackgroundMusic();
-            showToast('Playing your MP3 clip on loop! 🎵');
-        }
-
-        function saveAndGenerateShareLink() {
-            giftState.tag = document.getElementById('inpTag').value.trim() || 'For you ♥';
-            giftState.signoff = document.getElementById('inpSignoff').value.trim() || 'Forever yours ♥';
-            giftState.verse = document.getElementById('inpVerse').value.trim() || '';
-            giftState.musicMode = document.getElementById('inpMusicMode').value;
-            giftState.noteTitle = document.getElementById('inpNoteTitle').value.trim() || 'For My Favorite Person,';
-
-            const n0 = document.getElementById('inpNoteMain').value.trim();
-            const n1 = document.getElementById('inpNoteExtra1').value.trim();
-            const n2 = document.getElementById('inpNoteExtra2').value.trim();
-            giftState.notes = [n0, n1, n2].filter(Boolean);
-            if (giftState.notes.length === 0) {
-                giftState.notes = ['You are my favorite person in the whole world. ♥'];
-            }
-
-            currentNoteIndex = 0;
-            applyStateToDOM();
-
-            const url = buildShareableURL();
-            const box = document.getElementById('linkOutputBox');
-            const inp = document.getElementById('generatedUrlInput');
-            box.style.display = 'block';
-            inp.value = url;
-            copyGeneratedLink();
-        }
-
-        function quickGenerateLink() {
-            openCreatorModal();
-            saveAndGenerateShareLink();
-        }
-
-        function copyGeneratedLink() {
-            const inp = document.getElementById('generatedUrlInput');
-            inp.select();
-            inp.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast('Final Gift Link Copied! Ready to send 💌');
-            } catch (err) {
-                showToast('Link ready — copy it from the box!');
-            }
-        }
-
-        function previewHerView() {
-            const url = document.getElementById('generatedUrlInput').value;
-            if (!url) return;
-            closeCreatorModal();
-            window.location.hash = url.split('#')[1];
-            loadGiftFromURL();
-            showToast('Viewing Locked Final Product Mode ♥');
-        }
-
-        function showToast(msg) {
-            const el = document.getElementById('toastPill');
-            el.textContent = msg;
-            el.classList.add('show');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                el.classList.remove('show');
-            }, 2600);
-        }
-
-        /* ==========================================================================
-           6. INITIALIZATION ON WINDOW LOAD
-           ========================================================================== */
-        window.addEventListener('hashchange', loadGiftFromURL);
-
-        window.onload = () => {
-            bgAudio.src = './mirrors.mp3';
-            loadGiftFromURL();
-            resizeBouquetCanvas();
-            generateUltraLushBouquet();
-            requestAnimationFrame(render3DBouquetLoop);
-            requestAnimationFrame(renderAmbientLoop);
-        };
-    </script>
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
 </body>
 </html>
