@@ -84,7 +84,7 @@
       opacity: 0;
       pointer-events: none;
       z-index: 25;
-      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #envFlash.active { opacity: 1; }
 
@@ -127,6 +127,7 @@
     .scene {
       position: absolute;
       inset: 0;
+      z-index: 1;
       padding: 28px 22px;
       display: flex;
       flex-direction: column;
@@ -141,6 +142,7 @@
     }
 
     .scene.active {
+      z-index: 2;
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
@@ -222,6 +224,7 @@
     .envelope-prompt {
       margin-bottom: 26px;
       letter-spacing: 0.03em;
+      transition: opacity 0.8s ease;
     }
 
     .envelope-perspective {
@@ -265,19 +268,18 @@
       justify-content: center;
       gap: 6px;
       z-index: 2;
-      transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.7s,
-                  opacity 0.8s ease 1.4s;
+      transition: transform 1.9s cubic-bezier(0.22, 1, 0.36, 1) 1.8s;
     }
 
     .envelope.opening .env-letter {
-      transform: translateY(-68%) scale(1.04);
+      transform: translateY(-72%) scale(1.04);
     }
 
     .envelope.opening {
-      transform: scale(1.07);
+      transform: scale(1.06);
       opacity: 0;
-      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.55s,
-                  opacity 0.85s ease 1.65s;
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 5s,
+                  opacity 1.3s ease 5s;
     }
 
     /* Front triangular flaps */
@@ -328,7 +330,8 @@
       z-index: 5;
       transform-origin: top center;
       transform-style: preserve-3d;
-      transition: transform 1.35s cubic-bezier(0.32, 0.08, 0.25, 1) 0.25s;
+      transition: transform 2s cubic-bezier(0.32, 0.08, 0.25, 1) 0.55s,
+                  z-index 0s linear 1.45s;
       pointer-events: none;
     }
 
@@ -369,7 +372,7 @@
       align-items: center;
       justify-content: center;
       animation: breathe 3.4s ease-in-out infinite;
-      transition: transform 0.6s ease, opacity 0.55s ease;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
     }
 
     .wax-seal-btn:active {
@@ -401,6 +404,8 @@
     #surpriseScene {
       gap: 16px;
       padding: 36px 28px;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .surprise-text {
@@ -411,13 +416,14 @@
       opacity: 0;
       transform: translateY(12px) scale(0.98);
       letter-spacing: 0.015em;
-      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.35s,
-                  transform 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+      transition: opacity 0.7s ease, transform 0.7s ease;
     }
 
     #surpriseScene.active .surprise-text {
       opacity: 1;
       transform: translateY(0) scale(1);
+      transition: opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.45s,
+                  transform 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
     }
 
     .surprise-line {
@@ -426,11 +432,12 @@
       height: 1px;
       background: var(--gold);
       opacity: 0.7;
-      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.65s;
+      transition: width 0.55s ease;
     }
 
     #surpriseScene.active .surprise-line {
       width: 52px;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
     }
 
     /* Step 3: Large Luxury 3-Tier Cake */
@@ -852,7 +859,15 @@
     .video-slide.active {
       opacity: 1;
       transform: scale(1) translateY(0);
+    }
+
+    #notesScene.active .video-slide.active {
       pointer-events: auto;
+    }
+
+    #notesScene:not(.active) .video-slide,
+    #notesScene:not(.active) .video-controls {
+      pointer-events: none !important;
     }
 
     .video-slide.exiting {
@@ -1019,7 +1034,9 @@
       .paw-left, .paw-right, .yarn-ball, .kitten-tail-l, .kitten-tail-r {
         animation: none !important;
       }
-      * { transition-duration: 0.15s !important; }
+      *:not(.envelope):not(.env-letter):not(.env-flap-top):not(.wax-seal-btn):not(#envFlash):not(#surpriseScene):not(.surprise-text):not(.surprise-line) {
+        transition-duration: 0.15s !important;
+      }
     }
   </style>
 </head>
@@ -1412,9 +1429,9 @@
     /* =====================================================================
        PERSONALIZATION — Edit these three constants
        ===================================================================== */
-    const NAME = "[Sunshine]";
-    const NICKNAME = "[Sunshine]";
-    const FROM = "[Someone in your corner]";
+    const NAME = "Sunshine";
+    const NICKNAME = "Sunshine";
+    const FROM = "Someone in your corner";
 
     /* =====================================================================
        NOTES (3 warm, uplifting, understated screens)
@@ -1427,7 +1444,7 @@
 
     const NOTES = [
       {
-        title: `Happy Birthday, ${Sunshine}.`,
+        title: `Happy Birthday, ${NAME}.`,
         copy: "Just a small pause in your day, to remind you how easy it is to root for you. Here's to a birthday that feels light, bright, and genuinely full of the good stuff."
       },
       {
@@ -1712,7 +1729,7 @@
     /* =====================================================================
        STEP 1: MIC PERMISSION (FIRST)
        ===================================================================== */
-    envelopePrompt.textContent = `For ${Someone close yet too far} — tap the wax seal`;
+    envelopePrompt.textContent = "For someone close yet too far — tap the wax seal";
     sealInitial.textContent = "JK";
 
     allowMicBtn.addEventListener("click", async () => {
@@ -1732,55 +1749,89 @@
       }
     });
 
-    skipMicBtn.addEventListener("click", () => {
-      micAnalyser = null;
-      cakeHint.textContent = "tap the cake to blow out each candle";
-      showScene("micScene", "envelopeScene");
-    });
+    if (skipMicBtn) {
+      skipMicBtn.addEventListener("click", () => {
+        micAnalyser = null;
+        cakeHint.textContent = "tap the cake to blow out each candle";
+        showScene("micScene", "envelopeScene");
+      });
+    }
 
     /* =====================================================================
-       STEP 2: ENVELOPE UNWRAP ANIMATION
+       STEP 2: ENVELOPE OPENING (Wax Seal -> Flash -> Surprise -> Cake)
        ===================================================================== */
     waxSealBtn.addEventListener("click", () => {
-      if (envelope.classList.contains("opening")) return;
-      haptic(22);
+      if (waxSealBtn.classList.contains("broken")) return;
+      haptic(24);
+
+      // Resume AudioContext on user gesture for mobile Safari mic reliability
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+
       waxSealBtn.classList.add("broken");
       envelope.classList.add("opening");
+      envelopePrompt.style.opacity = "0";
+
+      // Envelope transition timings (in milliseconds: 1000 = 1 second)
+      const flashDelay = 5000;
+      const swapDelay = 5000;
+      const surpriseHold = 5000;
 
       setTimeout(() => {
         envFlash.classList.add("active");
-      }, 1950);
+      }, flashDelay);
 
       setTimeout(() => {
-        // Transition straight to the cake so the envelope message isn't repeated
-        showScene("envelopeScene", "cakeScene", () => {
-          if (micAnalyser) {
-            meterWrap.classList.add("visible");
-            listenToBreath(micAnalyser);
-          }
-        });
-        setTimeout(() => {
-          envFlash.classList.remove("active");
-        }, 420);
-      }, 2600);
+        document.getElementById("envelopeScene").classList.remove("active");
+        document.getElementById("surpriseScene").classList.add("active");
+        envFlash.classList.remove("active");
+
+        surpriseTimer = setTimeout(() => {
+          document.getElementById("surpriseScene").classList.remove("active");
+
+          // Let the surprise line fade out completely before revealing the cake
+          surpriseTimer = setTimeout(() => {
+            surpriseTimer = null;
+            document.getElementById("cakeScene").classList.add("active");
+            if (micAnalyser) {
+              meterWrap.classList.add("visible");
+              listenToBreath(micAnalyser);
+            }
+          }, 950);
+        }, surpriseHold);
+      }, swapDelay);
     });
 
     /* =====================================================================
-       STEP 3: CANDLES & BLOW DETECTION
+       STEP 3: CANDLES & SLOW BLOW DETECTION
        ===================================================================== */
     function stopMic() {
-      if (micRaf) cancelAnimationFrame(micRaf);
-      micRaf = null;
+      if (micRaf) {
+        cancelAnimationFrame(micRaf);
+        micRaf = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
       micAnalyser = null;
-      if (micStream) micStream.getTracks().forEach(t => t.stop());
-      micStream = null;
-      if (audioCtx) audioCtx.close().catch(() => {});
-      audioCtx = null;
+    }
+
+    function revealBirthday() {
+      if (birthdayRevealed) return;
+      birthdayRevealed = true;
+      cakeScene.classList.add("blowing");
     }
 
     function listenToBreath(analyser) {
       const data = new Uint8Array(analyser.frequencyBinCount);
       let holdFrames = 0;
+      let blowingNow = false;
 
       const loop = () => {
         if (candlesOut.every(Boolean)) return;
@@ -1789,31 +1840,37 @@
         const pct = Math.min(100, (avg / 92) * 100);
         meterFill.style.width = `${pct}%`;
 
-        // Lean & flicker active flames
+        // Lean and flicker active flames gently with breath
         const lean = Math.min(32, (avg / 70) * 32);
         candlesOut.forEach((isOut, i) => {
           if (!isOut) {
             const fl = document.getElementById(`flame${i}`);
+            if (!fl) return;
             fl.style.animation = avg > 18 ? "none" : "";
             if (avg > 18) {
-              const jitter = (Math.random() - 0.5) * 10;
-              fl.style.transform = `rotate(${lean + jitter}deg) scaleY(${1 + avg / 160})`;
+              const jitter = (Math.random() - 0.5) * 9;
+              fl.style.transform = `rotate(${lean + jitter}deg) scaleY(${1 + avg / 180})`;
+            } else {
+              fl.style.transform = "";
             }
           }
         });
 
+        // Reveal "Happy Birthday Sunshine!" as soon as blowing is detected
+        if (avg > 38) {
+          revealBirthday();
+        }
+
         if (avg > 44) {
           holdFrames++;
-          // Reveal "Happy Birthday!" as soon as steady blowing is detected
-          if (holdFrames >= 2) {
-            revealBirthdayBanner();
-          }
-          if (holdFrames > 22) {
+          if (holdFrames > 18 && !blowingNow) {
+            blowingNow = true;
             extinguishNextCandle();
             holdFrames = 0;
+            setTimeout(() => { blowingNow = false; }, 650);
           }
         } else {
-          holdFrames = Math.max(0, holdFrames - 0.35);
+          holdFrames = Math.max(0, holdFrames - 0.45);
         }
 
         micRaf = requestAnimationFrame(loop);
@@ -1821,26 +1878,23 @@
       loop();
     }
 
-    function revealBirthdayBanner() {
-      if (birthdayRevealed) return;
-      birthdayRevealed = true;
-      cakeScene.classList.add("blowing");
-    }
-
     function extinguishNextCandle() {
+      revealBirthday();
       const idx = candlesOut.findIndex(v => !v);
       if (idx === -1) return;
-      // Trigger the same visual reveal for manual button and cake taps
-      revealBirthdayBanner();
       candlesOut[idx] = true;
 
       const flame = document.getElementById(`flame${idx}`);
       const smoke = document.getElementById(`smoke${idx}`);
-      flame.classList.remove("lit");
-      flame.classList.add("out");
-      smoke.classList.remove("puff");
-      void smoke.offsetWidth;
-      smoke.classList.add("puff");
+      if (flame) {
+        flame.classList.remove("lit");
+        flame.classList.add("out");
+      }
+      if (smoke) {
+        smoke.classList.remove("puff");
+        void smoke.offsetWidth;
+        smoke.classList.add("puff");
+      }
       haptic(20);
 
       if (candlesOut.every(Boolean)) {
@@ -1861,10 +1915,10 @@
 
             setTimeout(() => {
               bloom.classList.remove("active");
-              showScene("cakeScene", "notesScene", () => renderNote(0));
+              showScene("cakeScene", "notesScene", startMessageVideo);
             }, 950);
-          }, 1900);
-        }, 550);
+          }, 2300);
+        }, 900);
       }
     }
 
@@ -1872,32 +1926,38 @@
     blowBtn.addEventListener("click", extinguishNextCandle);
 
     /* =====================================================================
-       STEP 4: CINEMATIC VIDEO MESSAGES
+       STEP 4: CINEMATIC VIDEO MESSAGES (State & Reveal Helpers)
        ===================================================================== */
-    const VIDEO_DURATIONS = [7000, 7400, 7800, 5200];
+    const VIDEO_DURATIONS = [7800, 7200, 8200, 6000];
     let vSlideIdx = 0;
     let vElapsed = 0;
     let vLastTs = 0;
     let vPaused = false;
     let vRaf = null;
-    let vLineTimers = [];
+    let vRevealTimers = [];
 
     function stopMessageVideo() {
-      if (vRaf) cancelAnimationFrame(vRaf);
-      vRaf = null;
-      vLineTimers.forEach(t => clearTimeout(t));
-      vLineTimers = [];
+      if (vRaf) {
+        cancelAnimationFrame(vRaf);
+        vRaf = null;
+      }
+      vRevealTimers.forEach(id => clearTimeout(id));
+      vRevealTimers = [];
     }
 
-    function revealSlideElements(slideEl) {
-      vLineTimers.forEach(t => clearTimeout(t));
-      vLineTimers = [];
-      const items = slideEl.querySelectorAll(".video-line, .why-card");
+    function revealSlideElements(slide) {
+      vRevealTimers.forEach(id => clearTimeout(id));
+      vRevealTimers = [];
+
+      const items = slide.querySelectorAll(".video-line, .why-card");
       items.forEach(el => el.classList.remove("show"));
-      items.forEach((el, idx) => {
-        const delay = prefersReducedMotion ? 50 : 260 + idx * 520;
-        const t = setTimeout(() => el.classList.add("show"), delay);
-        vLineTimers.push(t);
+
+      items.forEach((el, i) => {
+        const delay = prefersReducedMotion ? 20 : 220 + i * 380;
+        const id = setTimeout(() => {
+          el.classList.add("show");
+        }, delay);
+        vRevealTimers.push(id);
       });
     }
 
@@ -1972,10 +2032,10 @@
       vPaused = false;
       videoPauseBtn.textContent = "Pause";
 
-      scrollNameTitle.textContent = `Happy Birthday, ${Sunshine}.`;
-      letterSalutation.textContent = `Hey ${Sunshine},`;
-      scrollEndingLine.textContent = `Have a really bright, happy birthday, ${Sunshine}.`;
-      scrollEndingFrom.textContent = `— ${Someone in your corner}`;
+      scrollNameTitle.textContent = `Happy Birthday, ${NAME}.`;
+      letterSalutation.textContent = `Hey ${NAME},`;
+      scrollEndingLine.textContent = `Have a really bright, happy birthday, ${NAME}.`;
+      scrollEndingFrom.textContent = `— ${FROM}`;
 
       activateVideoSlide(0);
       vRaf = requestAnimationFrame(videoTick);
@@ -2024,6 +2084,17 @@
       // Reset envelope
       envelope.classList.remove("opening");
       waxSealBtn.classList.remove("broken");
+      envelopePrompt.style.opacity = "";
+
+      // Reset video slides, progress bars, and controls so nothing blocks clicks
+      for (let i = 0; i < VIDEO_DURATIONS.length; i++) {
+        const slide = document.getElementById(`vSlide${i}`);
+        const seg = document.getElementById(`vSeg${i}`);
+        if (slide) slide.classList.remove("active", "exiting", "paused");
+        if (seg) seg.style.width = "0%";
+      }
+      videoControls.style.opacity = "0";
+      videoControls.style.pointerEvents = "none";
 
       [0, 1, 2, 3, 4].forEach(i => {
         const fl = document.getElementById(`flame${i}`);
